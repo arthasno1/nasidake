@@ -54,7 +54,7 @@
                   <span class="nm">{{ row.code }}</span><span class="cd">无数据</span>
                 </td>
                 <template v-if="row.noData">
-                  <td colspan="14" style="color: #5f6b7f"><span>—</span></td>
+                  <td colspan="14" style="color: var(--dim)"><span>—</span></td>
                 </template>
                 <template v-else>
                   <td><span class="nm" v-html="row.nameHtml"></span><span class="cd">{{ row.code }}</span></td>

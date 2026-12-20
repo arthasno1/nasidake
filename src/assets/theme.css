@@ -1,0 +1,2003 @@
+/* ============================================================
+   盘口终端主题：亮色 / 暗色
+   变量在 html[data-theme] 上切换，下面所有规则共用同一套变量
+   ============================================================ */
+
+:root,
+html[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eceff3;
+  --card: #ffffff;
+  --card2: #f4f7fa;
+  --line: #dde3ea;
+  --line-strong: #c6d0db;
+  --txt: #0f1d2e;
+  --txt-2: #34465a;
+  --dim: #5c6d81;
+  --dim-2: #8997a8;
+  --red: #d5322a;
+  --green: #0b8f4d;
+  --amber: #b07712;
+  --blue: #1c57c9;
+  --purple: #6d28d9;
+  --accent: #e0a63b;
+  --accent-ink: #10202f;
+  --blue-soft: #e8effa;
+  --blue-line: #b8cdf3;
+  --red-soft: #fdecea;
+  --red-line: #f1bfb9;
+  --green-soft: #e6f5ee;
+  --green-line: #c4e5d3;
+  --amber-soft: #fbf1dd;
+  --purple-soft: #f1ecff;
+  --hd-bg: #0f1d2e;
+  --hd-bg2: #182c42;
+  --hd-line: rgba(255, 255, 255, 0.12);
+  --hd-txt: #f3f7fc;
+  --hd-dim: #9db0c4;
+  --hd-cell: rgba(255, 255, 255, 0.06);
+  --hd-cell-line: rgba(255, 255, 255, 0.12);
+  --hd-up: #ff7062;
+  --hd-down: #37c98b;
+  --th-bg: #eef2f7;
+  --stripe: #fafbfd;
+  --hover: #f1f5fa;
+  --input-bg: #ffffff;
+  --on-solid: #ffffff;
+  --toast-bg: #12202f;
+  --toast-txt: #f3f7fc;
+  --overlay: rgba(8, 17, 28, 0.5);
+  --shadow: 0 10px 28px rgba(15, 29, 46, 0.14);
+  --shadow-sm: 0 2px 8px rgba(15, 29, 46, 0.07);
+  --msg-bg: rgba(255, 255, 255, 0.82);
+  --chart-grid: #e6ebf1;
+  --chart-axis: #8997a8;
+  --chart-pe: #d98a1c;
+  --chart-line: #1c57c9;
+  --chart-mean: #b9c8de;
+  --chart-zero: #c6d0db;
+  --chart-cross: #8fa5c4;
+  --chart-dot-bg: #ffffff;
+  --chart-tip-bg: rgba(255, 255, 255, 0.97);
+  --chart-tip-line: #cfd9e6;
+  --chart-tip-txt: #1c57c9;
+  --font-num: 'DIN Alternate', 'Bahnschrift', 'Roboto Condensed', 'Inter', -apple-system, 'PingFang SC',
+    'Microsoft YaHei', sans-serif;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #080e15;
+  --card: #0f1823;
+  --card2: #14202d;
+  --line: #1f2d3d;
+  --line-strong: #2c3d50;
+  --txt: #e9f0f7;
+  --txt-2: #c1ceda;
+  --dim: #8b9cad;
+  --dim-2: #607184;
+  --red: #f2594c;
+  --green: #21b573;
+  --amber: #e0a63b;
+  --blue: #5d9bff;
+  --purple: #a78bfa;
+  --accent: #e0a63b;
+  --accent-ink: #10202f;
+  --blue-soft: #14263c;
+  --blue-line: #2a4366;
+  --red-soft: #2c1615;
+  --red-line: #552624;
+  --green-soft: #10261c;
+  --green-line: #1e4532;
+  --amber-soft: #2a2110;
+  --purple-soft: #1f1936;
+  --hd-bg: #070c12;
+  --hd-bg2: #0e1a27;
+  --hd-line: rgba(255, 255, 255, 0.08);
+  --hd-txt: #eef4fb;
+  --hd-dim: #8698ab;
+  --hd-cell: rgba(255, 255, 255, 0.045);
+  --hd-cell-line: rgba(255, 255, 255, 0.09);
+  --hd-up: #ff7468;
+  --hd-down: #3fd69a;
+  --th-bg: #131f2b;
+  --stripe: #0c141d;
+  --hover: #17242f;
+  --input-bg: #0b131c;
+  --on-solid: #ffffff;
+  --toast-bg: #203043;
+  --toast-txt: #f3f7fc;
+  --overlay: rgba(0, 0, 0, 0.62);
+  --shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --msg-bg: rgba(15, 24, 35, 0.82);
+  --chart-grid: #1d2b3a;
+  --chart-axis: #74879a;
+  --chart-pe: #e8a33d;
+  --chart-line: #6aa5ff;
+  --chart-mean: #3d5570;
+  --chart-zero: #2e4155;
+  --chart-cross: #57708f;
+  --chart-dot-bg: #0f1823;
+  --chart-tip-bg: rgba(18, 29, 42, 0.97);
+  --chart-tip-line: #2d435a;
+  --chart-tip-txt: #a9c8ff;
+}
+
+/* ---------- 全局 ---------- */
+html[data-theme] body {
+  background: var(--bg);
+  color: var(--txt);
+  font-feature-settings: 'tnum' 1;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+html[data-theme] .wrap {
+  padding: 0 12px;
+}
+
+/* ---------- 页头：深墨蓝行情带 ---------- */
+html[data-theme] header {
+  background: var(--hd-bg);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  box-shadow: 0 2px 16px rgba(4, 10, 18, 0.32);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 10px 0 9px;
+}
+
+html[data-theme] .hd {
+  gap: 6px;
+}
+
+html[data-theme] .hd h1 {
+  color: var(--hd-txt);
+  font-family: 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC', 'STSong', 'SimSun', serif;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin-right: 6px;
+}
+
+html[data-theme] .dot {
+  background: var(--hd-down);
+}
+
+html[data-theme] .dot.err {
+  background: var(--hd-up);
+}
+
+html[data-theme] .dot.off {
+  background: #5f7184;
+}
+
+html[data-theme] .idxrow {
+  gap: 6px;
+}
+
+html[data-theme] .ix {
+  background: var(--hd-cell);
+  border: 1px solid var(--hd-cell-line);
+  border-radius: 7px;
+  padding: 5px 8px;
+}
+
+html[data-theme] .ix b {
+  color: var(--hd-dim);
+  font-weight: 600;
+}
+
+html[data-theme] .ix .v,
+html[data-theme] .ix .ch,
+html[data-theme] .ix .f span {
+  color: var(--hd-txt);
+  font-family: var(--font-num);
+  font-weight: 700;
+}
+
+html[data-theme] .ix .f {
+  color: var(--hd-dim);
+}
+
+html[data-theme] .ix .up {
+  color: var(--hd-up);
+}
+
+html[data-theme] .ix .dn {
+  color: var(--hd-down);
+}
+
+html[data-theme] .ix .fl {
+  color: var(--hd-dim);
+}
+
+html[data-theme] .ix .r1:active,
+html[data-theme] .ix .f:active {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme] .hdst {
+  color: var(--hd-dim);
+}
+
+/* 页头右上角：亮暗切换按钮 */
+html[data-theme] .themeBtn {
+  flex: 0 0 auto;
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--hd-cell-line);
+  background: var(--hd-cell);
+  color: var(--hd-txt);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+}
+
+html[data-theme] .themeBtn:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+html[data-theme] .themeBtn:active {
+  transform: scale(0.94);
+}
+
+html[data-theme] .themeBtn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 页签：底部指示线，替代原来的胶囊按钮 */
+html[data-theme] .tabs {
+  gap: 0;
+  margin: 9px 0 0;
+  border-bottom: 1px solid var(--hd-line);
+}
+
+html[data-theme] .tabs .tab {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--hd-dim);
+  font-size: 12.5px;
+  padding: 9px 0;
+  letter-spacing: 0.2px;
+  transition: color 0.18s ease;
+}
+
+html[data-theme] .tabs .tab.on {
+  background: transparent;
+  color: var(--hd-txt);
+  font-weight: 700;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+html[data-theme] .meta {
+  color: var(--hd-dim);
+  margin-top: 7px;
+}
+
+html[data-theme] .meta .lk {
+  color: var(--accent);
+}
+
+html[data-theme] .bar {
+  gap: 6px;
+  padding-bottom: 0;
+}
+
+html[data-theme] .chip {
+  padding: 5px 10px;
+  border-radius: 5px;
+  background: transparent;
+  border: 1px solid var(--hd-cell-line);
+  color: var(--hd-dim);
+  font-size: 11px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme] .chip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+/* ---------- 内容区通用 ---------- */
+html[data-theme] .title h2 {
+  color: var(--txt);
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+html[data-theme] .title h2::before {
+  content: '';
+  width: 3px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--accent);
+}
+
+html[data-theme] .title .hint {
+  color: var(--dim-2);
+}
+
+html[data-theme] .loading {
+  color: var(--dim-2);
+}
+
+/* 操作按钮：主按钮 / 对比 / 排行 / 提醒 */
+html[data-theme] #addBtn,
+html[data-theme] .addrow button {
+  background: var(--hd-bg);
+  border: 1px solid var(--hd-bg);
+  color: var(--on-solid);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+html[data-theme='dark'] #addBtn,
+html[data-theme='dark'] .addrow button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .addrow input {
+  background: var(--input-bg);
+  border: 1px solid var(--line);
+  color: var(--txt);
+  border-radius: 6px;
+}
+
+html[data-theme] .addrow input::placeholder {
+  color: var(--dim-2);
+}
+
+html[data-theme] .addrow input:focus {
+  border-color: var(--blue);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--blue-soft);
+}
+
+html[data-theme] #cmpBtn.cmpbtn {
+  color: var(--purple);
+  background: var(--purple-soft);
+  border-color: transparent;
+}
+
+html[data-theme] #rkBtn.rkbtn {
+  color: var(--blue);
+  background: var(--blue-soft);
+  border-color: transparent;
+}
+
+html[data-theme] #alBtn.albtn,
+html[data-theme] #alBtn.albtn.on {
+  color: var(--red);
+  background: var(--red-soft);
+  border-color: var(--red-line);
+}
+
+html[data-theme] #alBtn.albtn.live {
+  color: var(--on-solid);
+  background: var(--red);
+  border-color: var(--red);
+  box-shadow: 0 1px 6px rgba(213, 50, 42, 0.35);
+}
+
+/* ---------- 表格（场内溢价 / 场外额度） ---------- */
+html[data-theme] .tblwrap {
+  background: var(--card);
+  border-color: var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme] table {
+  background: var(--card);
+}
+
+html[data-theme] thead th {
+  background: var(--th-bg);
+  color: var(--txt-2);
+  border-bottom: 1px solid var(--line);
+  border-left: none;
+  font-weight: 600;
+}
+
+html[data-theme] thead th + th {
+  border-left: none;
+}
+
+html[data-theme] thead th.sorted,
+html[data-theme] #premHeadWrap thead th.sorted {
+  color: var(--blue);
+}
+
+html[data-theme] thead th:active {
+  background: var(--hover);
+}
+
+html[data-theme] tbody td {
+  border-bottom: 1px solid var(--line);
+  border-left: none;
+  color: var(--txt);
+}
+
+html[data-theme] tbody td + td {
+  border-left: none;
+}
+
+html[data-theme] tbody tr:last-child td {
+  border-bottom: none;
+}
+
+html[data-theme] #panePrem .tblwrap {
+  background: var(--card);
+  border-radius: 0;
+}
+
+html[data-theme] #panePrem tbody td:first-child,
+html[data-theme] #paneQuota td:nth-child(1) {
+  background: var(--card);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+html[data-theme] #premHeadWrap {
+  background: var(--th-bg);
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme] #premHeadWrap thead th {
+  background: var(--th-bg);
+}
+
+html[data-theme] #premHeadWrap thead th:first-child {
+  background: var(--th-bg);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+html[data-theme] #panePrem tbody tr:hover td,
+html[data-theme] #panePrem tbody tr[data-code]:active td {
+  background: var(--hover);
+}
+
+html[data-theme] #panePrem tbody tr:hover td:first-child,
+html[data-theme] #panePrem tbody tr[data-code]:active td:first-child {
+  background: var(--hover);
+}
+
+html[data-theme] #panePrem tbody tr.hotrow td,
+html[data-theme] #panePrem tbody tr.hotrow td:first-child {
+  background: var(--red-soft);
+}
+
+html[data-theme] #qHeadWrap {
+  background: var(--th-bg);
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme] #qHeadWrap thead th,
+html[data-theme] #qHeadWrap thead th:first-child,
+html[data-theme] #paneQuota thead th:nth-child(1) {
+  background: var(--th-bg);
+}
+
+html[data-theme] #paneQuota th:nth-child(1),
+html[data-theme] #paneQuota td:nth-child(1) {
+  box-shadow: 1px 0 0 var(--line);
+}
+
+html[data-theme] #paneQuota tbody tr:hover td {
+  background: var(--hover);
+}
+
+html[data-theme] #paneQuota .num {
+  color: var(--txt-2);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .num.up {
+  color: var(--red);
+}
+
+html[data-theme] .num.dn {
+  color: var(--green);
+}
+
+html[data-theme] .num.fl {
+  color: var(--dim);
+}
+
+html[data-theme] .lim {
+  color: var(--txt);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .lim.na {
+  color: var(--dim-2);
+}
+
+html[data-theme] .nm {
+  color: var(--txt);
+}
+
+html[data-theme] .cd {
+  color: var(--dim-2);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .fee,
+html[data-theme] .amtv,
+html[data-theme] .px,
+html[data-theme] .prem,
+html[data-theme] .prem2,
+html[data-theme] td.cg {
+  font-family: var(--font-num);
+}
+
+html[data-theme] .fee {
+  color: var(--txt-2);
+}
+
+html[data-theme] .amtv {
+  color: var(--txt);
+}
+
+html[data-theme] .amtv.na {
+  color: var(--dim-2);
+}
+
+html[data-theme] .sm {
+  color: var(--dim-2);
+}
+
+html[data-theme] .halt {
+  color: var(--dim);
+}
+
+html[data-theme] .del {
+  color: var(--dim-2);
+}
+
+html[data-theme] .del:active {
+  background: var(--hover);
+  color: var(--red);
+}
+
+/* 溢价率：只在这一列加底色，做整个表格的视觉重点 */
+html[data-theme] .prem {
+  color: var(--dim);
+  font-weight: 600;
+}
+
+html[data-theme] .prem2 {
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  padding: 2px 5px;
+  border-radius: 5px;
+}
+
+html[data-theme] .p-hi {
+  color: var(--red);
+}
+
+html[data-theme] .p-mid {
+  color: var(--amber);
+}
+
+html[data-theme] .p-lo {
+  color: var(--green);
+}
+
+html[data-theme] .p-na {
+  color: var(--dim-2);
+}
+
+html[data-theme] .prem2.p-hi {
+  background: var(--red-soft);
+}
+
+html[data-theme] .prem2.p-mid {
+  background: var(--amber-soft);
+}
+
+html[data-theme] .prem2.p-lo {
+  background: var(--green-soft);
+}
+
+html[data-theme] .prem2.p-na {
+  background: transparent;
+}
+
+html[data-theme] span.prem2.hot {
+  background: var(--red);
+  color: var(--on-solid) !important;
+  border: 1px solid var(--red);
+  border-radius: 5px;
+  padding: 1px 5px;
+  font-weight: 700;
+}
+
+html[data-theme] .up {
+  color: var(--red);
+}
+
+html[data-theme] .dn {
+  color: var(--green);
+}
+
+html[data-theme] .flat {
+  color: var(--dim);
+}
+
+html[data-theme] .pnote {
+  background: var(--card2);
+  color: var(--dim);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+/* 场外额度：状态标签 / 汇总条 */
+html[data-theme] .st-ok {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+html[data-theme] .st-warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+html[data-theme] .st-off {
+  background: var(--card2);
+  color: var(--dim);
+}
+
+html[data-theme] .dtag {
+  color: var(--dim-2);
+}
+
+html[data-theme] .dtag.man {
+  color: var(--blue);
+}
+
+html[data-theme] .dcell:active {
+  background: var(--hover);
+}
+
+html[data-theme] .dinput {
+  background: var(--input-bg);
+  border-color: var(--blue-line);
+  color: var(--txt);
+}
+
+html[data-theme] .qfoot {
+  background: var(--green-soft);
+  border-top: 1px solid var(--green-line);
+  border-bottom: 1px solid var(--green-line);
+}
+
+html[data-theme] .qfoot .qsum {
+  color: var(--green);
+}
+
+html[data-theme] .qfoot .qfn {
+  color: var(--dim);
+}
+
+/* ---------- 估值 / 恐慌指数 ---------- */
+html[data-theme] .vseg .vchip,
+html[data-theme] .vchip {
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--dim);
+  border-radius: 6px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+html[data-theme] .vseg .vchip.on,
+html[data-theme] .vchip.on {
+  background: var(--hd-bg);
+  border-color: var(--hd-bg);
+  color: var(--hd-txt);
+  font-weight: 600;
+}
+
+html[data-theme='dark'] .vseg .vchip.on,
+html[data-theme='dark'] .vchip.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .vcard {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme] .vk {
+  color: var(--dim);
+}
+
+html[data-theme] .vv {
+  color: var(--txt);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .vs,
+html[data-theme] .vsub,
+html[data-theme] .vfoot {
+  color: var(--dim-2);
+}
+
+html[data-theme] .vu {
+  color: var(--red);
+}
+
+html[data-theme] .vd {
+  color: var(--green);
+}
+
+html[data-theme] .vtbar {
+  background: linear-gradient(90deg, var(--green-soft), var(--amber-soft), var(--red-soft));
+}
+
+html[data-theme] .vtfill {
+  background: var(--accent);
+}
+
+html[data-theme] .lg {
+  color: var(--dim-2);
+}
+
+html[data-theme] .lg.live {
+  color: var(--dim);
+}
+
+html[data-theme] .lg.live b {
+  color: var(--txt);
+}
+
+html[data-theme] .lg.live b.vu {
+  color: var(--red);
+}
+
+html[data-theme] .lg.live b.vd {
+  color: var(--green);
+}
+
+html[data-theme] #vixCard {
+  background: linear-gradient(165deg, var(--blue-soft) 0%, var(--card) 58%);
+  border-color: var(--line);
+}
+
+html[data-theme] .vpill.vix {
+  background: var(--hd-bg);
+  color: var(--hd-txt);
+}
+
+html[data-theme='dark'] .vpill.vix {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .vsub2 {
+  color: var(--dim-2);
+}
+
+html[data-theme] .vval {
+  color: var(--txt);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .vchg.up {
+  color: var(--red);
+  background: var(--red-soft);
+}
+
+html[data-theme] .vchg.dn {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+html[data-theme] .vchg.na {
+  color: var(--dim);
+  background: var(--card2);
+}
+
+html[data-theme] .segbar {
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme] .segbar .sg {
+  color: #1b2836;
+}
+
+html[data-theme] .segbar .sg.act {
+  box-shadow: inset 0 0 0 1.5px rgba(15, 29, 46, 0.35), 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme] .spk,
+html[data-theme] .pctb {
+  background: var(--card2);
+  border-color: var(--line);
+}
+
+html[data-theme] .pctb .pl {
+  color: var(--dim-2);
+}
+
+html[data-theme] .pctb .pl b {
+  color: var(--txt-2);
+}
+
+html[data-theme] .pmark {
+  background: var(--txt);
+  box-shadow: 0 0 0 2px var(--card), 0 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+html[data-theme] .srow .sc {
+  background: var(--card2);
+  border-color: var(--line);
+}
+
+html[data-theme] .srow .sc b {
+  color: var(--txt);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .srow .sc span {
+  color: var(--dim-2);
+}
+
+html[data-theme] .vtip {
+  background: linear-gradient(180deg, var(--amber-soft) 0%, var(--amber-soft) 100%);
+  border: 1px solid var(--accent);
+  color: var(--txt);
+  box-shadow: none;
+}
+
+html[data-theme] .vtip b {
+  color: var(--txt);
+}
+
+html[data-theme] .vhero {
+  background: linear-gradient(120deg, var(--hd-bg) 0%, var(--hd-bg2) 100%);
+  border: 1px solid var(--hd-line);
+}
+
+html[data-theme] .vht {
+  color: var(--hd-txt);
+}
+
+html[data-theme] .vhd {
+  color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--hd-cell-line);
+}
+
+/* ---------- 弹层 / 弹窗 / 浮层 ---------- */
+html[data-theme] .mask,
+html[data-theme] .dlg {
+  background: var(--overlay);
+}
+
+html[data-theme] .sheet {
+  background: var(--card);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 34px rgba(0, 0, 0, 0.38);
+}
+
+html[data-theme] .sh-hd,
+html[data-theme] .sheet .sh-hd {
+  background: var(--card);
+  border-bottom-color: var(--line);
+}
+
+html[data-theme] .sh-t {
+  color: var(--txt);
+}
+
+html[data-theme] .sh-s {
+  color: var(--dim-2);
+}
+
+html[data-theme] .sh-x {
+  color: var(--dim);
+}
+
+html[data-theme] .dlgbox {
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+
+html[data-theme] .dlgt {
+  color: var(--txt);
+}
+
+html[data-theme] .dlgd {
+  color: var(--dim);
+}
+
+html[data-theme] .dlgb {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--txt-2);
+}
+
+html[data-theme] .dlgb.pri {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+}
+
+html[data-theme] #alDlg .dlgd,
+html[data-theme] .dlgbox .dlgd {
+  background: var(--card2);
+  color: var(--txt-2);
+}
+
+html[data-theme] .lp-menu {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+html[data-theme] .lp-del {
+  color: var(--dim);
+}
+
+html[data-theme] .lp-del:active {
+  background: var(--hover);
+}
+
+html[data-theme] .toast {
+  background: var(--toast-bg);
+  color: var(--toast-txt);
+}
+
+html[data-theme] .tip {
+  background: var(--toast-bg);
+  color: var(--toast-txt);
+}
+
+html[data-theme] .sug {
+  background: var(--card);
+  border-color: var(--line);
+  box-shadow: var(--shadow);
+}
+
+html[data-theme] .sug .sitem {
+  color: var(--txt);
+  border-bottom-color: var(--line);
+}
+
+html[data-theme] .sug .sitem:active {
+  background: var(--hover);
+}
+
+html[data-theme] .sug .scode {
+  color: var(--blue);
+}
+
+html[data-theme] .sug .sempty {
+  color: var(--dim-2);
+}
+
+html[data-theme] .note {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+html[data-theme] .note b {
+  color: var(--txt-2);
+}
+
+/* ---------- 行情详情弹层 ---------- */
+html[data-theme] .qdel {
+  background: var(--red-soft);
+  border-color: var(--red-line);
+  color: var(--red);
+}
+
+html[data-theme] .qdel.qadd {
+  background: var(--blue-soft);
+  border-color: var(--blue-line);
+  color: var(--blue);
+}
+
+html[data-theme] .hstat .k {
+  background: var(--card2);
+  border-color: var(--line);
+}
+
+html[data-theme] .hstat .kv {
+  color: var(--txt);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .hstat .kv.up {
+  color: var(--red);
+}
+
+html[data-theme] .hstat .kv.dn {
+  color: var(--green);
+}
+
+html[data-theme] .hstat .kl {
+  color: var(--dim-2);
+}
+
+html[data-theme] .rng .rc {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+html[data-theme] .rng .rc.on {
+  background: var(--hd-bg);
+  border-color: var(--hd-bg);
+  color: var(--hd-txt);
+}
+
+html[data-theme='dark'] .rng .rc.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .ixgh b {
+  color: var(--txt-2);
+}
+
+html[data-theme] .ixgh i {
+  color: var(--dim-2);
+}
+
+html[data-theme] .ixnewsbtn {
+  background: var(--blue-soft);
+  border-color: var(--blue-line);
+  color: var(--blue);
+}
+
+html[data-theme] .ixnews {
+  border-top-color: var(--line);
+}
+
+html[data-theme] .ixnh {
+  color: var(--txt-2);
+}
+
+html[data-theme] .ixn {
+  border-bottom-color: var(--line);
+  color: var(--txt);
+}
+
+html[data-theme] .ixn-t {
+  color: var(--txt);
+}
+
+html[data-theme] .ixn:active .ixn-t {
+  color: var(--blue);
+}
+
+html[data-theme] .ixn-m,
+html[data-theme] .ixn-empty {
+  color: var(--dim-2);
+}
+
+html[data-theme] .sh-del {
+  background: var(--red-soft);
+  border-color: var(--red-line);
+  color: var(--red);
+}
+
+html[data-theme] .qtrack {
+  background: var(--card2);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+html[data-theme] .qtrack b {
+  color: var(--txt);
+}
+
+html[data-theme] .qgrid .qcell {
+  background: var(--card2);
+  border-color: var(--line);
+}
+
+html[data-theme] .qcell b {
+  color: var(--txt);
+  font-family: var(--font-num);
+}
+
+html[data-theme] .qcell span {
+  color: var(--dim-2);
+}
+
+html[data-theme] .qtabs .qtab {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+html[data-theme] .qtabs .qtab.on {
+  background: var(--hd-bg);
+  border-color: var(--hd-bg);
+  color: var(--hd-txt);
+}
+
+html[data-theme='dark'] .qtabs .qtab.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .qchartwrap,
+html[data-theme] .qhist .chartbox {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+html[data-theme] .qchart-msg {
+  background: var(--msg-bg);
+  color: var(--dim-2);
+}
+
+html[data-theme] .qhold-h {
+  color: var(--txt);
+}
+
+html[data-theme] .qhold-h i {
+  color: var(--dim-2);
+}
+
+html[data-theme] .qhold-cols {
+  color: var(--dim-2);
+  border-bottom-color: var(--line);
+}
+
+html[data-theme] .qhold-row {
+  border-top-color: var(--line);
+}
+
+html[data-theme] .qnm b {
+  color: var(--txt);
+}
+
+html[data-theme] .qnm span {
+  color: var(--dim-2);
+}
+
+html[data-theme] .qw {
+  color: var(--txt);
+}
+
+html[data-theme] .qempty {
+  color: var(--dim-2);
+}
+
+html[data-theme] .qrank {
+  background: var(--card2);
+  color: var(--dim);
+}
+
+html[data-theme] .qhmode {
+  background: var(--blue-soft);
+  border-color: var(--blue-line);
+  color: var(--blue);
+}
+
+html[data-theme] .qhmode.rest {
+  background: var(--card2);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+/* ---------- 排行 / 对比弹层 ---------- */
+html[data-theme] .rktbl thead th {
+  background: var(--th-bg);
+  color: var(--txt-2);
+  border-bottom: 1px solid var(--line);
+  border-left: none;
+}
+
+html[data-theme] .rktbl thead th + th {
+  border-left: none;
+}
+
+html[data-theme] .rktbl thead th.rkc0 {
+  background: var(--th-bg);
+  color: var(--txt-2);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+html[data-theme] .rktbl thead th.sorted,
+html[data-theme] .rktbl thead th.rkc0.can {
+  color: var(--blue);
+}
+
+html[data-theme] .rktbl tbody td {
+  background: var(--card);
+  border-bottom: 1px solid var(--line);
+  border-left: none;
+  color: var(--txt);
+}
+
+html[data-theme] .rktbl tbody td + td {
+  border-left: none;
+}
+
+html[data-theme] .rktbl tbody tr:hover td,
+html[data-theme] .rktbl tbody tr:active td {
+  background: var(--hover);
+}
+
+html[data-theme] .rktbl td.c0 {
+  background: var(--card);
+  box-shadow: 1px 0 0 var(--line);
+}
+
+html[data-theme] .rktbl tbody tr:hover td.c0,
+html[data-theme] .rktbl tbody tr:active td.c0 {
+  background: var(--hover);
+}
+
+html[data-theme] .rktbl td.c0 .nm {
+  color: var(--txt);
+}
+
+html[data-theme] .rktbl td.c0 .cd {
+  color: var(--dim-2);
+}
+
+html[data-theme] .rktbl td.up {
+  color: var(--red);
+}
+
+html[data-theme] .rktbl td.dn {
+  color: var(--green);
+}
+
+html[data-theme] .rktbl td.mut {
+  color: var(--dim);
+}
+
+html[data-theme] .rktbl td.na {
+  color: var(--dim-2);
+}
+
+html[data-theme] .rktbl td.price,
+html[data-theme] .rktbl td.amtc {
+  color: var(--txt);
+}
+
+html[data-theme] .rkmore {
+  background: var(--card);
+  color: var(--blue);
+}
+
+html[data-theme] .rkempty,
+html[data-theme] .rknote {
+  color: var(--dim-2);
+}
+
+html[data-theme] .cmpsw .csw {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+html[data-theme] .cmpsw .csw.on {
+  background: var(--hd-bg);
+  border-color: var(--hd-bg);
+  color: var(--hd-txt);
+}
+
+html[data-theme='dark'] .cmpsw .csw.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .cmptbl .ctag {
+  background: var(--card2);
+  color: var(--dim);
+}
+
+html[data-theme] .cmptbl .ctag.ex {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+html[data-theme] .cmptbl .ctag.lof {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+html[data-theme] .cmptbl .ctag.otc {
+  background: var(--purple-soft);
+  color: var(--purple);
+}
+
+/* ---------- 价格提醒 ---------- */
+html[data-theme] #alRules .alcard {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+html[data-theme] #alRules .ac-n {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+html[data-theme] #alRules .ac-t {
+  color: var(--txt-2);
+}
+
+html[data-theme] #alRules .ac-del {
+  color: var(--dim-2);
+}
+
+html[data-theme] .aladd {
+  background: var(--card);
+  border-color: var(--line-strong);
+  color: var(--blue);
+}
+
+html[data-theme] .aladd:active {
+  background: var(--blue-soft);
+}
+
+html[data-theme] .aladd[disabled] {
+  background: var(--card2);
+  color: var(--dim-2);
+  border-color: var(--line);
+}
+
+html[data-theme] .al-empty,
+html[data-theme] .alnote,
+html[data-theme] .almo,
+html[data-theme] .alunit,
+html[data-theme] .alab {
+  color: var(--dim-2);
+}
+
+html[data-theme] .alrow .alt {
+  color: var(--txt);
+}
+
+html[data-theme] .alrow2 {
+  color: var(--dim);
+}
+
+html[data-theme] .seg {
+  background: var(--card);
+  border-color: var(--line);
+}
+
+html[data-theme] .seg b {
+  color: var(--dim);
+}
+
+html[data-theme] .seg b.on {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+html[data-theme] .sw span {
+  background: var(--line-strong);
+}
+
+html[data-theme] .sw input:checked + span {
+  background: var(--blue);
+}
+
+html[data-theme] .alsave {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+html[data-theme] .albtn {
+  background: var(--card);
+  border-color: var(--line);
+  color: var(--dim);
+}
+
+html[data-theme] .albtn.on {
+  color: var(--red);
+  border-color: var(--red-line);
+  background: var(--red-soft);
+}
+
+/* 表单控件统一跟随主题 */
+html[data-theme] input[type='number'],
+html[data-theme] input[type='text'],
+html[data-theme] input:not([type]),
+html[data-theme] .alrow2 input[type='number'],
+html[data-theme] .alrow2 select,
+html[data-theme] .alcond input[type='number'],
+html[data-theme] .alinline input[type='number'],
+html[data-theme] .opwrap select.alopsel,
+html[data-theme] .aldiff select#alA,
+html[data-theme] .aldiff select#alB,
+html[data-theme] #alSheet .alform select,
+html[data-theme] #alSheet .aldiff select,
+html[data-theme] #alSheet .alform input[type='number'],
+html[data-theme] #alSheet .aldiff input[type='number'],
+html[data-theme] #alRules select,
+html[data-theme] #alRules input.ac-th {
+  background-color: var(--input-bg);
+  color: var(--txt);
+  border-color: var(--line-strong);
+}
+
+html[data-theme] .alrow2 input[type='number']::placeholder,
+html[data-theme] .alcond input[type='number']::placeholder {
+  color: var(--dim-2);
+}
+
+/* ---------- 滚动条（桌面端） ---------- */
+html[data-theme] ::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+html[data-theme] ::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+
+html[data-theme] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ---------- 过渡动画减弱 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] * {
+    transition: none !important;
+  }
+}
+
+/* ============================================================
+   小屏：页头分两行，避免指数卡片和标题挤在一起
+   ============================================================ */
+@media (max-width: 560px) {
+  html[data-theme] .hd {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  html[data-theme] .idxrow {
+    order: 3;
+    flex: 1 1 100%;
+  }
+}
+
+/* ============================================================
+   桌面端：充分利用宽屏，不再套手机壳
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* 容器铺满 */
+  html[data-theme] .wrap {
+    max-width: none;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  /* ---------- 页头：行情带展开 ---------- */
+  html[data-theme] header {
+    padding: 12px 0 10px;
+  }
+
+  html[data-theme] header .wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  html[data-theme] .hd {
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  html[data-theme] .hd h1 {
+    font-size: 20px;
+    margin-right: 12px;
+    white-space: nowrap;
+  }
+
+  html[data-theme] .idxrow {
+    flex: 1 1 auto;
+    gap: 10px;
+  }
+
+  html[data-theme] .ix {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 8px;
+  }
+
+  html[data-theme] .ix .r1,
+  html[data-theme] .ix .r2 {
+    gap: 7px;
+  }
+
+  html[data-theme] .ix b {
+    font-size: 12px;
+  }
+
+  html[data-theme] .ix .v {
+    font-size: 14px;
+  }
+
+  html[data-theme] .ix .f {
+    font-size: 11.5px;
+  }
+
+  html[data-theme] .ix .f span {
+    font-size: 13.5px;
+  }
+
+  /* 页签 + 状态信息同一行 */
+  html[data-theme] .tabs {
+    flex: 0 0 auto;
+    width: auto;
+    gap: 4px;
+    margin: 8px 0 0;
+    border-bottom: none;
+  }
+
+  html[data-theme] .tabs .tab {
+    flex: 0 0 auto;
+    padding: 9px 22px;
+    font-size: 13px;
+  }
+
+  html[data-theme] .meta {
+    width: auto;
+    margin: 8px 0 0 auto;
+    gap: 14px;
+    font-size: 11.5px;
+  }
+
+  html[data-theme] .bar {
+    width: 100%;
+    margin-top: 10px;
+    gap: 8px;
+  }
+
+  html[data-theme] .chip {
+    padding: 6px 14px;
+    font-size: 12px;
+  }
+
+  /* ---------- 内容区 ---------- */
+  html[data-theme] .title {
+    margin: 16px 0 10px;
+  }
+
+  html[data-theme] .title h2 {
+    font-size: 14px;
+  }
+
+  html[data-theme] .title .hint {
+    font-size: 12px;
+  }
+
+  /* ---------- 场内溢价：铺满宽度的数据面板 ---------- */
+  html[data-theme] #panePrem .premhd {
+    position: sticky;
+    top: var(--hh, 0px);
+    margin: 0;
+    padding: 12px 0;
+    background: var(--bg);
+    z-index: 30;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  html[data-theme] #panePrem .premhd .addrow {
+    flex: 0 1 420px;
+    margin-right: auto;
+  }
+
+  html[data-theme] #panePrem .premhd .addrow input {
+    height: 34px;
+    font-size: 13px;
+  }
+
+  html[data-theme] #panePrem .premhd .addrow button,
+  html[data-theme] #panePrem .premhd .albtn,
+  html[data-theme] #panePrem .premhd .rkbtn,
+  html[data-theme] #panePrem .premhd .cmpbtn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+
+  html[data-theme] #premHeadWrap {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+
+  html[data-theme] #panePrem .tblwrap {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  html[data-theme] #panePrem table,
+  html[data-theme] #premHeadWrap table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-theme] #panePrem col:nth-child(1) {
+    width: 8.9%;
+  }
+
+  html[data-theme] #panePrem col:nth-child(2) {
+    width: 5.8%;
+  }
+
+  html[data-theme] #panePrem col:nth-child(3) {
+    width: 6.2%;
+  }
+
+  html[data-theme] #panePrem col:nth-child(4) {
+    width: 6.5%;
+  }
+
+  html[data-theme] #panePrem col:nth-child(5) {
+    width: 4.6%;
+  }
+
+  html[data-theme] #panePrem col:nth-child(6) {
+    width: 4.4%;
+  }
+
+  html[data-theme] #panePrem col:nth-child(n + 7) {
+    width: 5.78%;
+  }
+
+  html[data-theme] #panePrem thead th {
+    height: 46px;
+    line-height: 1.2;
+    font-size: 12px;
+    letter-spacing: 0;
+    padding: 0 4px;
+  }
+
+  html[data-theme] #panePrem thead th .th2 i {
+    font-size: 10px;
+  }
+
+  html[data-theme] #panePrem thead th:nth-child(3),
+  html[data-theme] #panePrem thead th:nth-child(4) {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  html[data-theme] #panePrem thead th:nth-child(n + 7) {
+    font-size: 11px;
+    letter-spacing: 0;
+  }
+
+  html[data-theme] #panePrem tbody td {
+    padding: 11px 6px;
+    font-size: 12.5px;
+  }
+
+  html[data-theme] #panePrem tbody td:first-child {
+    padding-left: 12px;
+    padding-right: 10px;
+  }
+
+  html[data-theme] #panePrem .nm {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .cd {
+    font-size: 11px;
+    margin-top: 1px;
+  }
+
+  html[data-theme] .prem,
+  html[data-theme] .prem2 {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] #panePrem td.ret {
+    font-size: 12px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+
+  html[data-theme] .amtv,
+  html[data-theme] .fee,
+  html[data-theme] .px,
+  html[data-theme] td.cg {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .sm {
+    font-size: 10.5px;
+  }
+
+  html[data-theme] .pnote {
+    margin: 12px 0 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+  }
+
+  /* ---------- 场外额度：铺满 ---------- */
+  html[data-theme] #paneQuota .qhead {
+    margin: 0;
+    padding: 12px 0;
+    background: var(--bg);
+  }
+
+  html[data-theme] #qHeadWrap {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+  }
+
+  html[data-theme] #paneQuota .tblwrap {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  html[data-theme] #paneQuota table {
+    width: 100%;
+  }
+
+  html[data-theme] #paneQuota th,
+  html[data-theme] #paneQuota td {
+    padding: 11px 6px;
+    font-size: 12.5px;
+  }
+
+  html[data-theme] #paneQuota th:nth-child(1),
+  html[data-theme] #paneQuota td:nth-child(1) {
+    padding-left: 12px;
+  }
+
+  html[data-theme] #paneQuota .nm {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] #paneQuota .lim,
+  html[data-theme] #paneQuota .num,
+  html[data-theme] #paneQuota .dcell {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .qfoot {
+    margin: 12px 0 20px;
+    border: 1px solid var(--green-line);
+    border-radius: 10px;
+    padding: 12px 16px;
+  }
+
+  /* ---------- 估值 / 恐慌指数 ---------- */
+  html[data-theme] .vseg {
+    max-width: 560px;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  html[data-theme] .vchip {
+    padding: 8px 0;
+    font-size: 13px;
+  }
+
+  html[data-theme] .vcard {
+    padding: 16px 20px 14px;
+    border-radius: 12px;
+    margin-top: 12px;
+  }
+
+  html[data-theme] .vrow {
+    gap: 24px;
+  }
+
+  html[data-theme] .vk {
+    font-size: 12px;
+  }
+
+  html[data-theme] .vv {
+    font-size: 22px;
+  }
+
+  html[data-theme] .vs {
+    font-size: 11px;
+  }
+
+  html[data-theme] .cw svg {
+    height: 360px;
+  }
+
+  html[data-theme] .lg {
+    font-size: 11.5px;
+    margin-top: 12px;
+  }
+
+  html[data-theme] .vhero {
+    padding: 14px 18px;
+  }
+
+  html[data-theme] .vht {
+    font-size: 17px;
+  }
+
+  html[data-theme] .vval {
+    font-size: 40px;
+  }
+
+  html[data-theme] .spk canvas {
+    height: 150px;
+  }
+
+  html[data-theme] .srow .sc b {
+    font-size: 15px;
+  }
+
+  html[data-theme] .vtip {
+    font-size: 13px;
+  }
+
+  /* ---------- 弹层：居中抽屉，不再贴满整屏 ---------- */
+  html[data-theme] .sheet {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: min(1100px, calc(100vw - 48px));
+    border: 1px solid var(--line);
+    border-bottom: none;
+  }
+
+  html[data-theme] #rkSheet {
+    width: min(1400px, calc(100vw - 48px));
+  }
+
+  html[data-theme] #cmpSheet {
+    width: min(1000px, calc(100vw - 48px));
+  }
+
+  html[data-theme] #alSheet {
+    border-radius: 0 0 16px 16px;
+  }
+
+  html[data-theme] #rkSheet .rktbl,
+  html[data-theme] #cmpSheet .rktbl.cmptbl {
+    width: 100%;
+    min-width: 0;
+  }
+
+  html[data-theme] #rkSheet .rktbl col:nth-child(1) {
+    width: 10%;
+  }
+
+  html[data-theme] #rkSheet .rktbl col:nth-child(n + 2) {
+    width: 6.43%;
+  }
+
+  html[data-theme] #cmpSheet .rktbl.cmptbl col:nth-child(1) {
+    width: 24%;
+  }
+
+  html[data-theme] #cmpSheet .rktbl.cmptbl col:nth-child(n + 2) {
+    width: 15.2%;
+  }
+
+  html[data-theme] .rktbl thead th,
+  html[data-theme] .rktbl tbody td {
+    padding-left: 6px;
+    padding-right: 6px;
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .rktbl td.c0 .nm {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .qgrid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  html[data-theme] #qsheet .sh-bd {
+    padding: 16px 20px 28px;
+  }
+}
+
+/* 超宽屏再放大一档数字 */
+@media (min-width: 1440px) {
+  html[data-theme] .hd h1 {
+    font-size: 22px;
+  }
+
+  html[data-theme] .ix b {
+    font-size: 13px;
+  }
+
+  html[data-theme] .ix .v,
+  html[data-theme] .ix .f span {
+    font-size: 15px;
+  }
+
+  html[data-theme] #panePrem tbody td {
+    padding: 12px 8px;
+    font-size: 13.5px;
+  }
+
+  html[data-theme] #panePrem .nm {
+    font-size: 13.5px;
+  }
+
+  html[data-theme] .prem,
+  html[data-theme] .prem2 {
+    font-size: 13.5px;
+  }
+
+  html[data-theme] #panePrem td.ret {
+    font-size: 12.5px;
+  }
+
+  html[data-theme] .amtv,
+  html[data-theme] .fee,
+  html[data-theme] .px,
+  html[data-theme] td.cg {
+    font-size: 13.5px;
+  }
+
+  html[data-theme] #paneQuota th,
+  html[data-theme] #paneQuota td {
+    padding: 12px 8px;
+    font-size: 13.5px;
+  }
+
+  html[data-theme] #paneQuota .nm,
+  html[data-theme] #paneQuota .lim,
+  html[data-theme] #paneQuota .num,
+  html[data-theme] #paneQuota .dcell {
+    font-size: 13.5px;
+  }
+
+  html[data-theme] .rktbl thead th,
+  html[data-theme] .rktbl tbody td {
+    font-size: 13px;
+  }
+}

@@ -40,8 +40,8 @@
           <span v-if="hoverInfo(v.kind)?.temp != null">温度 <b :class="hoverInfo(v.kind)?.tempCls">{{ hoverInfo(v.kind)?.temp }}℃</b></span>
         </template>
         <template v-else>
-          <span><i style="background: #2f6feb"></i>{{ v.priceName }}点位</span>
-          <span><i style="background: #e8a33d"></i>PE TTM</span>
+          <span><i style="background: var(--chart-line)"></i>{{ v.priceName }}点位</span>
+          <span><i style="background: var(--chart-pe)"></i>PE TTM</span>
         </template>
       </div>
       <div :id="v.prefix + 'cw'" class="cw">
@@ -57,20 +57,20 @@
         >
           <g>
             <template v-for="(g, gi) in chartModel(v.kind).grid" :key="'g' + gi">
-              <line :x1="CH_PL" :y1="g.y" :x2="CH_W - CH_PR" :y2="g.y" stroke="#eef1f5" stroke-width="1" />
-              <text :x="CH_PL - 4" :y="g.y + 3" fill="#9aa1ab" font-size="8" text-anchor="end">{{ g.left }}</text>
-              <text :x="CH_W - CH_PR + 4" :y="g.y + 3" fill="#c08a2e" font-size="8" text-anchor="start">{{ g.right }}</text>
+              <line :x1="CH_PL" :y1="g.y" :x2="CH_W - CH_PR" :y2="g.y" stroke-width="1" style="stroke: var(--chart-grid)" />
+              <text :x="CH_PL - 4" :y="g.y + 3" font-size="8" text-anchor="end" style="fill: var(--chart-axis)">{{ g.left }}</text>
+              <text :x="CH_W - CH_PR + 4" :y="g.y + 3" font-size="8" text-anchor="start" style="fill: var(--chart-pe)">{{ g.right }}</text>
             </template>
             <template v-for="(lb, li) in chartModel(v.kind).xLabels" :key="'x' + li">
-              <text :x="lb.x" :y="CH_H - 6" fill="#9aa1ab" font-size="8" text-anchor="middle">{{ lb.text }}</text>
+              <text :x="lb.x" :y="CH_H - 6" font-size="8" text-anchor="middle" style="fill: var(--chart-axis)">{{ lb.text }}</text>
             </template>
           </g>
-          <path v-if="chartModel(v.kind).dQ" :d="chartModel(v.kind).dQ" fill="none" stroke="#e8a33d" stroke-width="1.1" stroke-linejoin="round" opacity=".85" />
-          <path v-if="chartModel(v.kind).dP" :d="chartModel(v.kind).dP" fill="none" stroke="#2f6feb" stroke-width="1.4" stroke-linejoin="round" />
+          <path v-if="chartModel(v.kind).dQ" :d="chartModel(v.kind).dQ" fill="none" stroke-width="1.1" stroke-linejoin="round" opacity=".85" style="stroke: var(--chart-pe)" />
+          <path v-if="chartModel(v.kind).dP" :d="chartModel(v.kind).dP" fill="none" stroke-width="1.4" stroke-linejoin="round" style="stroke: var(--chart-line)" />
           <g class="cross" :style="{ display: chartCross(v.kind) ? '' : 'none' }">
-            <line class="cline" :x1="chartCross(v.kind)?.gx ?? 0" :x2="chartCross(v.kind)?.gx ?? 0" :y1="CH_PT" :y2="CH_H - CH_PB" stroke="#9aa1ab" stroke-width="1" stroke-dasharray="3,3" />
-            <circle class="cdp" r="2.6" fill="#2f6feb" :cx="chartCross(v.kind)?.gx ?? 0" :cy="chartCross(v.kind)?.gy ?? 0" />
-            <circle class="cdq" r="2.6" fill="#e8a33d" :cx="chartCross(v.kind)?.gx ?? 0" :cy="chartCross(v.kind)?.gyq ?? 0" :style="{ display: chartCross(v.kind)?.gyq != null ? '' : 'none' }" />
+            <line class="cline" :x1="chartCross(v.kind)?.gx ?? 0" :x2="chartCross(v.kind)?.gx ?? 0" :y1="CH_PT" :y2="CH_H - CH_PB" stroke-width="1" stroke-dasharray="3,3" style="stroke: var(--chart-axis)" />
+            <circle class="cdp" r="2.6" :cx="chartCross(v.kind)?.gx ?? 0" :cy="chartCross(v.kind)?.gy ?? 0" style="fill: var(--chart-line)" />
+            <circle class="cdq" r="2.6" :cx="chartCross(v.kind)?.gx ?? 0" :cy="chartCross(v.kind)?.gyq ?? 0" :style="{ display: chartCross(v.kind)?.gyq != null ? '' : 'none', fill: 'var(--chart-pe)' }" />
           </g>
         </svg>
         <div :id="v.prefix + 'tip'" class="tip"></div>
@@ -135,6 +135,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } 
 import { VOL_CFG } from '@/data'
 import { fillVolStats, volSegmentIndex, volView } from '@/services/val'
 import { market, ui } from '@/services/state'
+import { chartColor, theme } from '@/services/theme'
 import { showVal } from '@/services/ui'
 import type { ValKey, ValPoint } from '@/types/market'
 
@@ -459,7 +460,7 @@ function drawSpark(): void {
 
   g.font = '8.5px -apple-system,Helvetica,Arial'
   g.textBaseline = 'middle'
-  g.strokeStyle = '#eef2f8'
+  g.strokeStyle = chartColor('--chart-grid', '#eef2f8')
   g.lineWidth = 1
   for (let t = 0; t <= 2; t++) {
     const vv = vmin + ((vmax - vmin) * t) / 2
@@ -468,7 +469,7 @@ function drawSpark(): void {
     g.moveTo(padL, yy)
     g.lineTo(w - padR, yy)
     g.stroke()
-    g.fillStyle = '#aab1bc'
+    g.fillStyle = chartColor('--chart-axis', '#aab1bc')
     g.textAlign = 'right'
     g.fillText(vv.toFixed(0), padL - 5, yy)
   }
@@ -476,7 +477,7 @@ function drawSpark(): void {
   let mean = 0
   for (const v of vals) mean += v
   mean = mean / vals.length
-  g.strokeStyle = '#c8d6ef'
+  g.strokeStyle = chartColor('--chart-mean', '#c8d6ef')
   g.setLineDash([3, 3])
   g.lineWidth = 1
   g.beginPath()
@@ -500,7 +501,7 @@ function drawSpark(): void {
   g.beginPath()
   g.moveTo(X(0), Y(vals[0]))
   for (let p2 = 1; p2 < n; p2++) g.lineTo(X(p2), Y(vals[p2]))
-  g.strokeStyle = '#2f6feb'
+  g.strokeStyle = chartColor('--chart-line', '#2f6feb')
   g.lineWidth = 1.8
   g.lineJoin = 'round'
   g.stroke()
@@ -509,13 +510,13 @@ function drawSpark(): void {
   const ly = Y(vals[n - 1])
   g.beginPath()
   g.arc(lx, ly, 3, 0, Math.PI * 2)
-  g.fillStyle = '#fff'
+  g.fillStyle = chartColor('--chart-dot-bg', '#fff')
   g.fill()
   g.lineWidth = 2
-  g.strokeStyle = '#2f6feb'
+  g.strokeStyle = chartColor('--chart-line', '#2f6feb')
   g.stroke()
 
-  g.fillStyle = '#aab1bc'
+  g.fillStyle = chartColor('--chart-axis', '#aab1bc')
   g.textAlign = 'left'
   g.fillText('近60个交易日', padL, h - 5)
   g.textAlign = 'right'
@@ -534,7 +535,7 @@ function drawSpark(): void {
     const hx = X(hi)
     const hy = Y(vals[hi])
     g.save()
-    g.strokeStyle = '#9db4d9'
+    g.strokeStyle = chartColor('--chart-cross', '#9db4d9')
     g.lineWidth = 1
     g.setLineDash([3, 3])
     g.beginPath()
@@ -544,10 +545,10 @@ function drawSpark(): void {
     g.setLineDash([])
     g.beginPath()
     g.arc(hx, hy, 4, 0, Math.PI * 2)
-    g.fillStyle = '#fff'
+    g.fillStyle = chartColor('--chart-dot-bg', '#fff')
     g.fill()
     g.lineWidth = 2.2
-    g.strokeStyle = '#2f6feb'
+    g.strokeStyle = chartColor('--chart-line', '#2f6feb')
     g.stroke()
 
     const dt = String(use[hi].date).slice(5)
@@ -574,12 +575,12 @@ function drawSpark(): void {
     g.lineTo(bx, by + rr)
     g.quadraticCurveTo(bx, by, bx + rr, by)
     g.closePath()
-    g.fillStyle = 'rgba(255,255,255,.96)'
+    g.fillStyle = chartColor('--chart-tip-bg', 'rgba(255,255,255,.96)')
     g.fill()
-    g.strokeStyle = '#cfdcf2'
+    g.strokeStyle = chartColor('--chart-tip-line', '#cfdcf2')
     g.lineWidth = 1
     g.stroke()
-    g.fillStyle = '#1d4ed8'
+    g.fillStyle = chartColor('--chart-tip-txt', '#1d4ed8')
     g.textAlign = 'left'
     g.textBaseline = 'middle'
     g.fillText(lab, bx + 7, by + bh / 2 + 0.5)
@@ -693,6 +694,13 @@ watch(
   () => [ui.tab, ui.valPane] as const,
   ([tab, pane]) => {
     if (tab === 'val' && pane === 'vol') nextTick(paintVixExtras)
+  },
+)
+
+watch(
+  () => theme.mode,
+  () => {
+    void nextTick(paintVixExtras)
   },
 )
 

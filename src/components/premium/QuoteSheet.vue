@@ -97,6 +97,7 @@ import { loadFees, poll, saveWatch } from '@/services/core'
 import { closeQuote, livePremOfQuote } from '@/services/history'
 import { stockChgPct } from '@/services/premium'
 import { market, ui } from '@/services/state'
+import { chartColor, theme } from '@/services/theme'
 import { afterWatchChange, openConfirm, removeFund, toast } from '@/services/ui'
 import type { HistPoint } from '@/types/market'
 
@@ -287,18 +288,18 @@ function drawHist(hIdx: number | null): void {
   for (let t = 0; t <= 3; t++) {
     const vv = vmin + ((vmax - vmin) * t) / 3
     const yy = Y(vv)
-    g.strokeStyle = '#f0f2f5'
+    g.strokeStyle = chartColor('--chart-grid', '#f0f2f5')
     g.lineWidth = 1
     g.beginPath()
     g.moveTo(padL, yy)
     g.lineTo(w - padR, yy)
     g.stroke()
-    g.fillStyle = '#9aa1ab'
+    g.fillStyle = chartColor('--chart-axis', '#9aa1ab')
     g.textAlign = 'right'
     g.fillText((vv * 100).toFixed(1) + '%', padL - 6, yy)
   }
   if (vmin < 0 && vmax > 0) {
-    g.strokeStyle = '#d6dbe3'
+    g.strokeStyle = chartColor('--chart-zero', '#d6dbe3')
     g.setLineDash([3, 3])
     g.beginPath()
     g.moveTo(padL, Y(0))
@@ -322,17 +323,17 @@ function drawHist(hIdx: number | null): void {
   g.beginPath()
   g.moveTo(X(0), Y(vs[0]))
   for (let p2 = 1; p2 < pts.length; p2++) g.lineTo(X(p2), Y(vs[p2]))
-  g.strokeStyle = '#2f6feb'
+  g.strokeStyle = chartColor('--chart-line', '#2f6feb')
   g.lineWidth = 1.6
   g.lineJoin = 'round'
   g.stroke()
 
   g.beginPath()
   g.arc(X(pts.length - 1), Y(vs[vs.length - 1]), 2.6, 0, Math.PI * 2)
-  g.fillStyle = '#2f6feb'
+  g.fillStyle = chartColor('--chart-line', '#2f6feb')
   g.fill()
 
-  g.fillStyle = '#9aa1ab'
+  g.fillStyle = chartColor('--chart-axis', '#9aa1ab')
   g.textAlign = 'left'
   g.fillText(pts[0].d.slice(2), padL, h - 8)
   g.textAlign = 'right'
@@ -344,7 +345,7 @@ function drawHist(hIdx: number | null): void {
     const pt = pts[hIdx]
     const px = X(hIdx)
     const py = Y(pt.v)
-    g.strokeStyle = '#b9cdfa'
+    g.strokeStyle = chartColor('--chart-cross', '#b9cdfa')
     g.lineWidth = 1
     g.setLineDash([2, 3])
     g.beginPath()
@@ -354,10 +355,10 @@ function drawHist(hIdx: number | null): void {
     g.setLineDash([])
     g.beginPath()
     g.arc(px, py, 4, 0, Math.PI * 2)
-    g.fillStyle = '#fff'
+    g.fillStyle = chartColor('--chart-dot-bg', '#fff')
     g.fill()
     g.lineWidth = 2
-    g.strokeStyle = '#2f6feb'
+    g.strokeStyle = chartColor('--chart-line', '#2f6feb')
     g.stroke()
     const html =
       '<b>' + (pt.v >= 0 ? '+' : '') + (pt.v * 100).toFixed(2) + '%</b><div class="t2">' + pt.d.slice(5) + '　收 ' + pt.c.toFixed(3) + ' / 实时估值 ' + pt.nav.toFixed(4) + '</div>'
@@ -501,6 +502,13 @@ watch(
 function onResize(): void {
   if (ui.sheet === 'q') drawHist(null)
 }
+
+watch(
+  () => theme.mode,
+  () => {
+    if (ui.sheet === 'q') void nextTick(() => drawHist(null))
+  },
+)
 
 onMounted(() => {
   window.addEventListener('resize', onResize)
