@@ -1,5 +1,6 @@
 import { LS_Q, LS_STAT, Q_CHANNEL, Q_FUND_EFFECTIVE, QUOTA_ALL, RET_PERIODS } from '@/data'
 import { getJson } from '@/lib/jsonp'
+import { createQueue } from '@/lib/queue'
 import * as F from '@/lib/format'
 import type { QuotaLive, QuotaRow, StatInfo } from '@/types/market'
 
@@ -279,49 +280,58 @@ export function loadStats(): void {
   next()
 }
 
+/** 场外额度请求队列（并发 3，失败冷却 5 分钟） */
+const quotaQueue = createQueue({ concurrency: 3 })
+
 /** 拉取场外基金实时申购状态与限额 */
 export function loadQuota(): void {
   if (market.qBusy) return
-  market.qBusy = true
-  let i = 0
+  let pending = 0
   let live = 0
-  const pump = (): void => {
-    if (i >= QUOTA_ALL.length) {
-      market.qBusy = false
-      if (live > 0) {
-        market.qDate = F.todayStr()
-        saveQCache()
-      }
-      return
+  const finish = (): void => {
+    pending--
+    if (pending > 0) return
+    market.qBusy = false
+    if (live > 0) {
+      market.qDate = F.todayStr()
+      saveQCache()
     }
-    const code = QUOTA_ALL[i++][0]
-    getJson<BasicRes>(
-      'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNNBasicInformation?FCODE=' +
-        code +
-        '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
-        Date.now(),
-      (got) => {
-        const d = got && got.Datas
-        if (d) {
-          market.qc[code] = {
-            s: d.SGZT || '—',
-            max: parseFloat(d.MAXSG) || 0,
-            nav: d.DWJZ || '',
-            date: d.FSRQ || '',
-            endnav: parseFloat(d.ENDNAV) || 0,
-            gmdate: d.FEGMRQ || '',
-            link: (d.SHORTNAME || '').indexOf('联接') >= 0,
-          }
-          live++
-        }
-        pump()
-      },
-    )
   }
-  pump()
-  pump()
-  pump()
-  pump()
+  for (const row of QUOTA_ALL) {
+    const code = row[0]
+    const accepted = quotaQueue.push({
+      key: code,
+      run: (done) => {
+        getJson<BasicRes>(
+          'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNNBasicInformation?FCODE=' +
+            code +
+            '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
+            Date.now(),
+          (got) => {
+            const d = got && got.Datas
+            let ok = false
+            if (d) {
+              market.qc[code] = {
+                s: d.SGZT || '—',
+                max: parseFloat(d.MAXSG) || 0,
+                nav: d.DWJZ || '',
+                date: d.FSRQ || '',
+                endnav: parseFloat(d.ENDNAV) || 0,
+                gmdate: d.FEGMRQ || '',
+                link: (d.SHORTNAME || '').indexOf('联接') >= 0,
+              }
+              live++
+              ok = true
+            }
+            finish()
+            done(ok)
+          },
+        )
+      },
+    })
+    if (accepted) pending++
+  }
+  if (pending > 0) market.qBusy = true
 }
 
 /** 场外额度表排序取值 */

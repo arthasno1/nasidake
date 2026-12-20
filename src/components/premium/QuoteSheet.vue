@@ -512,6 +512,7 @@ watch(
 
 onMounted(() => {
   window.addEventListener('resize', onResize)
+  if (ui.sheet === 'q') void nextTick(() => drawHist(null))
 })
 
 onBeforeUnmount(() => {

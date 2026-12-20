@@ -2,21 +2,21 @@
   <AppHeader />
 
   <div class="wrap main">
-    <StaticPane suffix="Com" title="纳指社群" alt="纳指社群二维码，长按识别添加小助理" :visible="ui.tab === 'com'" />
-    <StaticPane suffix="Acc" title="万 0.5 免 5 开户" alt="免5开户二维码，长按识别添加小助理" :visible="ui.tab === 'acc'" />
+    <StaticPane suffix="Com" :visible="ui.tab === 'com'" />
+    <StaticPane suffix="Acc" :visible="ui.tab === 'acc'" />
     <PremPane v-show="ui.tab === 'prem'" />
     <QuotaPane v-show="ui.tab === 'quota'" />
     <ValPane v-show="ui.tab === 'val'" />
 
     <ConfirmDlg />
     <LpMenu />
-    <AlertSheet />
-    <CompareSheet />
-    <RankSheet />
+    <AlertSheet v-if="ui.sheet === 'alert'" />
+    <CompareSheet v-if="ui.sheet === 'cmp'" />
+    <RankSheet v-if="ui.sheet === 'rank'" />
     <AlertDlg />
     <div id="mask" class="mask" :class="{ on: maskOn }" @click="onMaskClick"></div>
-    <IndexSheet />
-    <QuoteSheet />
+    <IndexSheet v-if="ui.sheet === 'idx'" />
+    <QuoteSheet v-if="ui.sheet === 'q'" />
   </div>
 
   <Toast />
@@ -24,7 +24,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, watch } from 'vue'
 
 import { alCloseSheet } from '@/services/alerts'
 import { initMarket } from '@/services/bootstrap'
@@ -34,20 +34,22 @@ import { rkClose } from '@/services/rank'
 import { ui } from '@/services/state'
 
 import AlertDlg from './AlertDlg.vue'
-import AlertSheet from './AlertSheet.vue'
 import AppHeader from './AppHeader.vue'
-import CompareSheet from './CompareSheet.vue'
 import ConfirmDlg from './ConfirmDlg.vue'
-import IndexSheet from './IndexSheet.vue'
 import LpMenu from './LpMenu.vue'
 import OwnerStats from './OwnerStats.vue'
 import PremPane from './PremPane.vue'
 import QuotaPane from './QuotaPane.vue'
-import QuoteSheet from './QuoteSheet.vue'
-import RankSheet from './RankSheet.vue'
 import StaticPane from './StaticPane.vue'
 import Toast from './Toast.vue'
 import ValPane from './ValPane.vue'
+
+// 弹层按需加载：点开时才下载对应代码
+const AlertSheet = defineAsyncComponent(() => import('./AlertSheet.vue'))
+const CompareSheet = defineAsyncComponent(() => import('./CompareSheet.vue'))
+const IndexSheet = defineAsyncComponent(() => import('./IndexSheet.vue'))
+const QuoteSheet = defineAsyncComponent(() => import('./QuoteSheet.vue'))
+const RankSheet = defineAsyncComponent(() => import('./RankSheet.vue'))
 
 const maskOn = computed(() => {
   const s = ui.sheet

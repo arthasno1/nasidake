@@ -56,7 +56,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
 import { OTC, SPOTC } from '@/data'
 import * as F from '@/lib/format'
-import { dirPaused, dirVal, limPaused, limVal, loadStats, qName, qSortVal } from '@/services/quota'
+import { limPaused, limVal, loadStats, qName, qSortVal } from '@/services/quota'
 import { market, ui } from '@/services/state'
 import type { QuotaCat, QuotaRow } from '@/types/market'
 
@@ -141,8 +141,6 @@ const rows = computed<QuotaDisplayRow[]>(() => {
       since: qRetCell(st ? (st.since ?? null) : null),
     })
   }
-  void dirPaused
-  void dirVal
   return out
 })
 

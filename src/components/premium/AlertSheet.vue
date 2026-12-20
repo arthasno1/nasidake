@@ -43,7 +43,7 @@
                 max="100"
                 placeholder="请输入"
                 :value="r.th"
-                @input="onThInput(r, $event)"
+                @input="onThInput($event)"
                 @blur="onThBlur(r, $event)"
               />
               <span class="alunit">%</span>
@@ -69,7 +69,7 @@
                 max="100"
                 placeholder="请输入"
                 :value="r.th"
-                @input="onThInput(r, $event)"
+                @input="onThInput($event)"
                 @blur="onThBlur(r, $event)"
               />
               <span class="alunit">%</span>
@@ -109,7 +109,7 @@ function onDirChange(r: AlertRule, ev: Event): void {
   alSaveCfg()
 }
 
-function onThInput(r: AlertRule, ev: Event): void {
+function onThInput(ev: Event): void {
   const el = ev.target as HTMLInputElement
   const v = el.value
   if (v === '') return
@@ -121,7 +121,6 @@ function onThInput(r: AlertRule, ev: Event): void {
     else if (f < -100) out = '-100'
   }
   if (out !== v) el.value = out
-  void r
 }
 
 function onThBlur(r: AlertRule, ev: Event): void {

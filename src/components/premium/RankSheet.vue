@@ -54,7 +54,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { RKCOLS } from '@/data'
 import * as F from '@/lib/format'
@@ -210,6 +210,11 @@ function syncPw(): void {
 
 onMounted(() => {
   window.addEventListener('resize', syncPw)
+  void nextTick(() => syncPw())
+})
+
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncPw)
 })
 
 watch(

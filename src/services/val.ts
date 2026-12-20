@@ -184,8 +184,7 @@ function buildVal(kind: 'ndx' | 'sp'): void {
 }
 
 /** 某点位在近 1 年 PE 里的百分位 */
-export function valTempAt(kind: 'ndx' | 'sp', p: ValPoint, pts: ValPoint[]): number | null {
-  void kind
+export function valTempAt(p: ValPoint, pts: ValPoint[]): number | null {
   if (p.pe == null) return null
   const lo = p.t - 3653 * 864e5
   const arr = pts.filter((q) => q.pe != null && q.t >= lo && q.t <= p.t).map((q) => q.pe as number)

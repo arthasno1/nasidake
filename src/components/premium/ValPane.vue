@@ -703,7 +703,4 @@ watch(
     void nextTick(paintVixExtras)
   },
 )
-
-// 防止未使用告警：预留导出
-void showVal
 </script>

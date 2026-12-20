@@ -324,25 +324,8 @@
     background:#fff;border:1px solid #dfe3e9;border-radius:7px;cursor:pointer}
   .tabs .tab.on{background:#eaf1ff;border-color:#b9cdfa;color:#2f6feb;font-weight:600}
   body.dark-tab .tabs .tab{}
-  /* 纳指社群 / 免五开户 独立面板 */
+  /* 纳指社群 / 免五开户 面板容器 */
   #paneCom,#paneAcc{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
-  .fancard{background:#fff;border:1px solid #e8ecf2;border-radius:16px;padding:26px 16px;
-    text-align:center;box-shadow:0 6px 24px rgba(17,24,39,.06);margin-top:12px;
-    flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
-  .fant{font-size:30px;font-weight:800;color:#16233a;letter-spacing:.6px;line-height:1.2}
-  .fansub{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:12px;
-    background:linear-gradient(135deg,#4b8cf7,#2563eb);color:#fff;font-size:18px;font-weight:800;
-    letter-spacing:.5px;box-shadow:0 4px 12px rgba(37,99,235,.28)}
-  .fanq{margin:18px auto 0;width:276px;height:276px;border-radius:14px;border:1px solid #e8ecf2;
-    background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    color:#8b929c;font-size:13px;line-height:1.6;padding:10px;box-sizing:border-box;
-    box-shadow:0 2px 10px rgba(17,24,39,.05)}
-  .fanq span{font-size:11px;color:#aeb5bf}
-  .fanq img{width:100%;height:100%;object-fit:contain;border-radius:12px}
-  .fanqr{display:block;width:100%;height:100%;border-radius:12px;object-fit:contain;background:#fff;
-    -webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
-  .fanh{margin-top:16px;font-size:18px;color:#16233a;font-weight:800;letter-spacing:.3px}
-  .fannote{margin-top:6px;font-size:14px;color:#8b929c;letter-spacing:.2px}
   /* 场外额度 */
   .st{display:inline-block;padding:2px 6px;border-radius:4px;font-size:11px;font-weight:600}
   .st-ok{background:#e9f7ef;color:#0b8f4d}
@@ -676,17 +659,7 @@
     border-radius:5px;padding:0 5px;font-weight:600}
   tr.hotrow td{background:#fffaf9}
   .tabs .tab{font-size:11.5px;white-space:nowrap}
-  /* 纳指社群 / 免五开户：各自独立成一个顶部板块 */
   #paneCom,#paneAcc{padding-bottom:8px}
-  #paneCom .fancard,#paneAcc .fancard{padding:22px 12px;gap:8px}
-  #paneCom .fant,#paneAcc .fant{display:inline-block;padding:9px 20px;border-radius:13px;
-    background:linear-gradient(135deg,#4b8cf7,#2563eb);color:#fff;letter-spacing:.6px;
-    box-shadow:0 4px 12px rgba(37,99,235,.28)}
-  #paneCom .fant{font-size:24px}
-  #paneAcc .fant{font-size:22px}
-  #paneCom .fanq,#paneAcc .fanq{width:min(78vw,320px);height:min(78vw,320px);margin:14px auto 0;padding:8px}
-  #paneCom .fanh,#paneAcc .fanh{font-size:20px;margin-top:14px}
-  #paneCom .fannote,#paneAcc .fannote{font-size:14.5px;margin-top:4px}
   #ownerStats{display:none;position:fixed;right:10px;bottom:84px;z-index:200;
     background:rgba(17,24,39,.93);color:#d1d5db;border-radius:11px;padding:11px 14px 10px;
     font-size:11.5px;line-height:1.8;box-shadow:0 10px 28px rgba(0,0,0,.28);min-width:148px}

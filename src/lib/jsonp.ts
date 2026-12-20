@@ -1,4 +1,4 @@
-/** 动态 script / JSONP / XHR 请求工具 */
+/** 动态 script / JSONP / JSON 请求工具 */
 
 const globals = window as unknown as Record<string, unknown>
 
@@ -71,101 +71,32 @@ export function addJsonp<T>(url: string, varName: string, done: (data: T | null)
   document.head.appendChild(sc)
 }
 
-/** XHR 取 JSON（带 10 秒超时，失败回调 null） */
-export function qHttpJson<T = unknown>(url: string, cb: (data: T | null) => void): void {
-  const xhr = new XMLHttpRequest()
-  let done = false
-  const timer = setTimeout(() => {
-    if (done) return
-    done = true
-    try {
-      xhr.abort()
-    } catch {
-      /* ignore */
-    }
-    cb(null)
-  }, 10000)
-  xhr.open('GET', url, true)
-  xhr.onreadystatechange = () => {
-    if (xhr.readyState !== 4 || done) return
-    done = true
-    clearTimeout(timer)
-    if (xhr.status < 200 || xhr.status >= 300) {
-      cb(null)
-      return
-    }
-    try {
-      cb(JSON.parse(xhr.responseText) as T)
-    } catch {
-      cb(null)
-    }
-  }
-  xhr.onerror = () => {
-    if (done) return
-    done = true
-    clearTimeout(timer)
-    cb(null)
-  }
-  xhr.send(null)
+/** 判断接口返回是否属于错误（东财 Success=false 或带非 0 ErrCode） */
+function isErrorPayload(data: unknown): boolean {
+  if (!data || typeof data !== 'object') return false
+  const o = data as { Success?: boolean; ErrCode?: number | string }
+  if (o.Success === false) return true
+  if (o.ErrCode != null && o.ErrCode !== 0 && o.ErrCode !== '0' && o.Success !== true) return true
+  return false
 }
 
-/** JSON 请求（带超时中止；query 直接拼在 url 末尾） */
-export function retRequestJSON<T = unknown>(url: string, cb: (data: T | null) => void): void {
-  let done = false
-  let xhr: XMLHttpRequest | null = null
-  let timer: ReturnType<typeof setTimeout> | null = null
-  const finish = (o: T | null): void => {
-    if (done) return
-    done = true
-    if (timer) clearTimeout(timer)
-    try {
-      xhr?.abort()
-    } catch {
-      /* ignore */
-    }
-    cb(o)
-  }
-  timer = setTimeout(() => finish(null), 10000)
-  try {
-    xhr = new XMLHttpRequest()
-    xhr.open('GET', url, true)
-    xhr.timeout = 10000
-    xhr.onreadystatechange = () => {
-      if (xhr?.readyState !== 4) return
-      if (xhr.status < 200 || xhr.status >= 300) {
-        finish(null)
+/**
+ * 跨域取 JSON（fetch，10 秒超时）
+ * 网络错误 / 非 2xx / 解析失败 / 接口返回错误时统一回调 null
+ */
+export function getJson<T = unknown>(url: string, cb: (data: T | null) => void): void {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 10000)
+  const full = /[?&]_=/.test(url) ? url : url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now()
+  fetch(full, { signal: ctrl.signal, cache: 'no-store' })
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data: unknown) => {
+      if (data == null || isErrorPayload(data)) {
+        cb(null)
         return
       }
-      try {
-        finish(JSON.parse(xhr.responseText) as T)
-      } catch {
-        finish(null)
-      }
-    }
-    xhr.ontimeout = () => finish(null)
-    xhr.onerror = () => finish(null)
-    xhr.send(null)
-  } catch {
-    finish(null)
-  }
-}
-
-/** 简单 GET JSON（无超时控制，失败回调 null） */
-export function getJson<T = unknown>(url: string, cb: (data: T | null) => void): void {
-  try {
-    const x = new XMLHttpRequest()
-    x.open('GET', url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now(), true)
-    x.timeout = 9000
-    x.onload = () => {
-      try {
-        cb(JSON.parse(x.responseText) as T)
-      } catch {
-        cb(null)
-      }
-    }
-    x.onerror = x.ontimeout = () => cb(null)
-    x.send()
-  } catch {
-    cb(null)
-  }
+      cb(data as T)
+    })
+    .catch(() => cb(null))
+    .finally(() => clearTimeout(timer))
 }

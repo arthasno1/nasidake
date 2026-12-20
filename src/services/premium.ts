@@ -1,5 +1,6 @@
-import { CATS, OTC, Q_FUND_EFFECTIVE, RET_PERIODS, RET_TITLE, RET_CACHE_KEY } from '@/data'
-import { getJson, loadScript, retRequestJSON } from '@/lib/jsonp'
+import { CATS, Q_FUND_EFFECTIVE, RET_PERIODS, RET_TITLE, RET_CACHE_KEY } from '@/data'
+import { getJson, loadScript } from '@/lib/jsonp'
+import { createQueue } from '@/lib/queue'
 import * as F from '@/lib/format'
 import type { FutureStat, HoldData, HoldStock, NavInfo, PremDetail, Quote, Quote as QuoteT, RetPeriod, StockMarket, StockQuote } from '@/types/market'
 
@@ -141,7 +142,7 @@ function retFetchNavHistory(c: string, cb: (rows: NavRow[] | null, ok: boolean) 
       PAGE_SIZE +
       '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
       Date.now()
-    retRequestJSON<{ Datas?: NavApiRow[] }>(url, (o) => {
+    getJson<{ Datas?: NavApiRow[] }>(url, (o) => {
       if (o && Array.isArray(o.Datas)) responded = true
       const arr = o && o.Datas
       if (arr && arr.length) {
@@ -177,7 +178,7 @@ function retFetchOfficial(c: string, cb: (pct: Record<string, number | null>, ok
       c +
       '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
       Date.now()
-    retRequestJSON<PeriodApiResp>(url, (o) => {
+    getJson<PeriodApiResp>(url, (o) => {
       if (o && Array.isArray(o.Datas)) responded = true
       let pct: Record<string, number | null> | null = null
       try {
@@ -243,45 +244,37 @@ export function retFetchPeriod(c: string, cb: (pct: Record<string, number | null
   })
 }
 
-/** 批量排队拉取某批基金的区间收益（并发 4） */
+/** 区间收益请求队列（并发 2，失败冷却 5 分钟） */
+const retQueue = createQueue({ concurrency: 2 })
+
+/** 批量排队拉取某批基金的区间收益 */
 export function ensureReturns(codes: string[]): void {
   if (!codes || !codes.length) return
-  const now = Date.now()
   for (const c of codes) {
     if (!c || market.retLoad[c]) continue
     // 已有有效数据：直接用
     if (market.retPct[c] && Object.keys(market.retPct[c]).length) continue
-    // 失败或空数据：冷却时间内不重试，避免把接口打爆
-    const failedAt = market.retFailAt[c] || 0
-    if (failedAt && now - failedAt < 5 * 60 * 1000) continue
-    delete market.retFailAt[c]
+    if (retQueue.has(c)) continue
     market.retLoad[c] = 1
-    retQ.push(c)
-  }
-  retPump()
-}
-
-const RET_MAX = 2
-const retQ: string[] = []
-let retRun = 0
-
-function retPump(): void {
-  while (retRun < RET_MAX && retQ.length) {
-    const c = retQ.shift() as string
-    retRun++
-    retFetchPeriod(c, (pct) => {
-      retRun--
-      if (F.retHasValue(pct)) {
-        market.retPct[c] = pct
-        delete market.retFailAt[c]
-        retSaveCache()
-      } else {
-        market.retPct[c] = {}
-        market.retFailAt[c] = Date.now()
-      }
-      delete market.retLoad[c]
-      retPump()
+    const accepted = retQueue.push({
+      key: c,
+      run: (done) => {
+        retFetchPeriod(c, (pct) => {
+          const ok = F.retHasValue(pct)
+          if (ok) {
+            market.retPct[c] = pct
+            delete market.retFailAt[c]
+            retSaveCache()
+          } else {
+            market.retPct[c] = {}
+            market.retFailAt[c] = Date.now()
+          }
+          delete market.retLoad[c]
+          done(ok)
+        })
+      },
     })
+    if (!accepted) delete market.retLoad[c]
   }
 }
 
@@ -1137,5 +1130,3 @@ export function calcStat(list: { d: string; v: number }[]): { ret: number; te: n
   return { ret, te: v * Math.sqrt(242) * 100 }
 }
 
-/** 保留：OTC 引用（避免未使用告警） */
-void OTC

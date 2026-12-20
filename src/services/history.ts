@@ -1,5 +1,5 @@
 import { IX_HOLD_CODE, IXC } from '@/data'
-import { addJsonp, addScript, loadScript, qHttpJson } from '@/lib/jsonp'
+import { addJsonp, addScript, getJson, loadScript } from '@/lib/jsonp'
 import * as F from '@/lib/format'
 import type { HistPoint, HoldData, HoldStock, NewsItem, StockMarket } from '@/types/market'
 
@@ -152,7 +152,7 @@ export function loadQuoteHoldings(code: string): void {
     return
   }
   const url = 'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNInverstPosition?FCODE=' + code + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now()
-  qHttpJson<PosResp>(url, (j) => {
+  getJson<PosResp>(url, (j) => {
     if (!market.quoteFocus || market.quoteFocus.code !== code) return
     const data = parseHoldingsResp(j, 10)
     market.qHold[code] = data
@@ -237,7 +237,7 @@ function ixReload(): void {
   if (!ui.ixKind) return
   const cfg = cfgOf(ui.ixKind)
   loadIdxSpot(cfg, 'a')
-  loadIdxFut(cfg, 'b', false)
+  loadIdxFut(cfg, 'b')
 }
 
 interface UsMinuteRes {
@@ -266,11 +266,10 @@ interface FutMinRes {
   minLine_1d?: [string, string][]
 }
 
-function loadIdxFut(cfg: IndexSheetCfg, slot: 'b', isAlt: boolean): void {
+function loadIdxFut(cfg: IndexSheetCfg, slot: 'b'): void {
   const gen = ixSeq
   const vn = '__ixf' + ++ixCall + slot
   const sym = cfg.fut.sym
-  void isAlt
   const url = 'https://stock2.finance.sina.com.cn/futures/api/jsonp.php/var%20' + vn + '=/GlobalFuturesService.getGlobalFuturesMinLine?symbol=' + sym + '&_=' + Math.random().toFixed(6)
   addScript(url, vn, (res) => {
     if (gen !== ixSeq || !ui.ixKind) return
@@ -297,7 +296,7 @@ export function loadIxHoldings(): void {
     return
   }
   const url = 'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNInverstPosition?FCODE=' + fundCode + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now()
-  qHttpJson<PosResp>(url, (j) => {
+  getJson<PosResp>(url, (j) => {
     if (ui.ixKind !== k) return
     const data = parseHoldingsResp(j, 10)
     if (data.stocks.length) {

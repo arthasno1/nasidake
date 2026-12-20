@@ -49,7 +49,7 @@
           </colgroup>
           <tbody id="tbody" @pointerdown="onBodyPointerDown" @pointermove="onBodyPointerMove" @pointerup="lpClear" @pointercancel="lpClear" @click="onBodyClick">
             <template v-if="rows.length">
-              <tr v-for="row in rows" :key="row.code" :data-code="row.code" :data-quote="row.code" :class="{ hotrow: row.hot }" @click="onRowClick($event, row.code)">
+              <tr v-for="row in rows" :key="row.code" :data-code="row.code" :data-quote="row.code" :class="{ hotrow: row.hot }" @click="onRowClick(row.code)">
                 <td v-if="row.noData">
                   <span class="nm">{{ row.code }}</span><span class="cd">无数据</span>
                 </td>
@@ -93,7 +93,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
-import { CATS, RET_PERIODS } from '@/data'
+import { RET_PERIODS } from '@/data'
 import * as F from '@/lib/format'
 import { alEnabled, alHotMap, alOpen } from '@/services/alerts'
 import { cmpOpen } from '@/services/compare'
@@ -422,9 +422,8 @@ function onContextMenu(e: MouseEvent): void {
   if (findRowEl(e.target)) e.preventDefault()
 }
 
-function onRowClick(e: MouseEvent, code: string): void {
+function onRowClick(code: string): void {
   if (lpFired) return
-  void e
   openQuote(code)
 }
 
@@ -475,5 +474,4 @@ watch(
   },
 )
 
-void CATS
 </script>

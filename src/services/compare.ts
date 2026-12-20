@@ -1,5 +1,5 @@
 import { CODE_CAT, CMP_CACHE_PREFIX, NAME_FIX, OTC, Q_FUND_EFFECTIVE, RET_PERIODS, SPOTC } from '@/data'
-import { retRequestJSON } from '@/lib/jsonp'
+import { getJson } from '@/lib/jsonp'
 import * as F from '@/lib/format'
 import type { CompareRow, QuotaRow } from '@/types/market'
 
@@ -49,7 +49,7 @@ function cmpFetchOne(c: string, cb: (pct: Record<string, number | null>) => void
   let tryOfficial = 0
   const fire = (): void => {
     tryOfficial++
-    retRequestJSON<PeriodIncResp>('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNPeriodIncrease?FCODE=' + c + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now(), (o) => {
+    getJson<PeriodIncResp>('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNPeriodIncrease?FCODE=' + c + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now(), (o) => {
       const out: Record<string, number | null> = {}
       let any = false
       let estab = ''

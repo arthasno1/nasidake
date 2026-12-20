@@ -4,9 +4,9 @@
 
 <script setup lang="ts">
 defineProps<{
+  /** 面板标识：Com / Acc */
   suffix: 'Com' | 'Acc'
-  title: string
-  alt: string
+  /** 是否显示 */
   visible: boolean
 }>()
 </script>

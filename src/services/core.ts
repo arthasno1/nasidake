@@ -13,11 +13,6 @@ const RETRY_COOLDOWN = 5 * 60 * 1000
 /** 管托费接口冷却截止时间戳 */
 let feeCooldownUntil = 0
 
-/** 跨域取东财纯 JSON（不用 script/JSONP，避免响应类型不匹配被浏览器 ORB 拦截） */
-function fetchJson(url: string, cb: (got: unknown) => void): void {
-  getJson(url, cb)
-}
-
 /** 默认自选清单（全部内置代码 + 分类） */
 export function defaultList(): { list: string[]; cat: Record<string, string> } {
   const out: string[] = []
@@ -337,17 +332,15 @@ export function loadNavs(): void {
   if (!need.length) return
   market.navBusy = true
   let i = 0
-  let navGot = 0
   const pump = (): void => {
     if (i >= need.length) {
       market.navBusy = false
       market.navDate = F.todayStr()
       saveNavCache()
-      void navGot
       return
     }
     const c = need[i++]
-    fetchJson('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNNBasicInformation?FCODE=' + c + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now(), (got) => {
+    getJson('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNNBasicInformation?FCODE=' + c + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now(), (got) => {
       const d = (got as { Datas?: Record<string, string> } | null)?.Datas
       if (d && parseFloat(d.DWJZ) > 0) {
         market.navs[c] = {
@@ -358,7 +351,6 @@ export function loadNavs(): void {
           inm: d.INDEXNAME || '',
           bm: d.BENCH || ''
         }
-        navGot++
       } else market.navTried[c] = Date.now()
       pump()
     })
@@ -420,7 +412,7 @@ export function loadFees(): void {
     }
     const c = need[i++]
     market.feeTried[c] = 1
-    fetchJson('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNDetailInformation?FCODE=' + c + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now(), (got) => {
+    getJson('https://fundmobapi.eastmoney.com/FundMNewApi/FundMNDetailInformation?FCODE=' + c + '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' + Date.now(), (got) => {
       const d = (got as { Datas?: Record<string, string> } | null)?.Datas
       if (d) {
         const m = parseFloat(String(d.MGREXP || '').replace('%', ''))
@@ -435,11 +427,6 @@ export function loadFees(): void {
   }
   pump()
   pump()
-}
-
-/** 按日期排序的净值表（保留给后续分析） */
-export function getJsonSafe<T>(url: string, cb: (d: T | null) => void): void {
-  getJson(url, cb)
 }
 
 /** 读取 localStorage JSON 的安全包装 */
