@@ -19,7 +19,7 @@ import { loadVolLive } from './val'
 
 let inited = false
 
-/** 初始化行情引擎（原站 init() 的等价物，含 5 秒轮询与各数据钩子） */
+/** 初始化行情引擎（含 5 秒轮询与各数据钩子） */
 export function initMarket(): void {
   if (inited) return
   inited = true

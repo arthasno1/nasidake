@@ -6,7 +6,7 @@ const router = createRouter({
     {
       path: '/',
       name: 'fund-premium-home',
-      component: () => import('@/components/sites/ecnsfh4dp7uk-doubao-link-bd554d21/app-app-17m1406t1k3-dfddd029/PageView.vue'),
+      component: () => import('@/components/premium/PageView.vue'),
     },
   ],
 })

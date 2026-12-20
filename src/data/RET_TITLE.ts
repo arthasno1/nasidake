@@ -1,4 +1,4 @@
-// 从原站脚本提取的数据表：RET_TITLE
+// 内置数据表：RET_TITLE
 export const RET_TITLE = {
  "w1": "Z",
  "m1": "Y",

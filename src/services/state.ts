@@ -75,7 +75,7 @@ export interface CompareState {
   cache: Record<string, Record<string, number | null>>
 }
 
-/** 全局行情状态（原站全部全局变量与 data 的对应） */
+/** 全局行情状态 */
 export interface MarketState {
   loaded: boolean
   watch: string[]

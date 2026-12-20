@@ -1,4 +1,4 @@
-// 从原站脚本提取的数据表：RET_PERIODS
+// 内置数据表：RET_PERIODS
 export const RET_PERIODS = [
  {
   "k": "w1",

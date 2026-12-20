@@ -44,7 +44,7 @@ onMounted(() => {
     }
   }
 
-  // 注入与原站相同的访问统计脚本
+  // 注入访问统计脚本
   if (!document.querySelector('script[data-busuanzi]')) {
     const sc = document.createElement('script')
     sc.async = true

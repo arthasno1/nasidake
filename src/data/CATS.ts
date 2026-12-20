@@ -1,4 +1,4 @@
-// 从原站脚本提取的数据表：CATS
+// 内置数据表：CATS
 export const CATS = [
  {
   "key": "ndx",

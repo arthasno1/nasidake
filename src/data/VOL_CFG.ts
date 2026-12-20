@@ -1,4 +1,4 @@
-// 从原站脚本提取的数据表：VOL_CFG
+// 内置数据表：VOL_CFG
 export const VOL_CFG = [
  {
   "key": "vix",

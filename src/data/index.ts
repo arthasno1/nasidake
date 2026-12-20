@@ -116,7 +116,7 @@ export const VAL_CFGS: Record<'ndx' | 'sp', ValCfg> = {
   },
 }
 
-/** 各类 localStorage key（与原站一致） */
+/** 各类 localStorage key */
 export const LS_WATCH = 'fundprem_watch_v2'
 export const LS_CAT = 'fundprem_cat_v2'
 export const LS_EXT_PREFIX = 'fundprem_ext_'

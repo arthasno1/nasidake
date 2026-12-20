@@ -1,4 +1,4 @@
-// 从原站脚本提取的数据表：Q_CHANNEL
+// 内置数据表：Q_CHANNEL
 export const Q_CHANNEL = {
  "019172": {
   "lim": 1,

@@ -1,4 +1,4 @@
-/** 动态 script / JSONP / XHR 请求工具（对应原站所有跨域取数方式） */
+/** 动态 script / JSONP / XHR 请求工具 */
 
 const globals = window as unknown as Record<string, unknown>
 

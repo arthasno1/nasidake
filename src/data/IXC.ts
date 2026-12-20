@@ -1,4 +1,4 @@
-// 从原站脚本提取的数据表：IXC
+// 内置数据表：IXC
 export const IXC = {
  "ndx": {
   "name": "纳斯达克100",

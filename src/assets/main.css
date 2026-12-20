@@ -751,5 +751,5 @@
   .qchg{font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.25;white-space:nowrap}
   .qempty{padding:18px 8px;text-align:center;color:#9aa1ab;font-size:12px}
 
-/* Vue 挂载根：等效原站 body 直接子元素布局 */
+/* Vue 挂载根：全屏布局 */
 #app{display:flex;flex-direction:column;min-height:100vh;flex:1 1 auto;width:100%}
