@@ -110,8 +110,8 @@ interface PeriodApiResp {
 }
 
 function retFetchNavHistory(c: string, cb: (rows: NavRow[] | null, ok: boolean) => void): void {
-  const PAGE_SIZE = 2000
-  const MAX_PAGES = 10
+  const PAGE_SIZE = 500
+  const MAX_PAGES = 12
   const ALL_HISTORY_START = new Date(2000, 0, 1)
   let raw: NavApiRow[] = []
   let page = 1
@@ -142,7 +142,7 @@ function retFetchNavHistory(c: string, cb: (rows: NavRow[] | null, ok: boolean) 
       '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
       Date.now()
     retRequestJSON<{ Datas?: NavApiRow[] }>(url, (o) => {
-      if (o) responded = true
+      if (o && Array.isArray(o.Datas)) responded = true
       const arr = o && o.Datas
       if (arr && arr.length) {
         raw = raw.concat(arr)
@@ -178,7 +178,7 @@ function retFetchOfficial(c: string, cb: (pct: Record<string, number | null>, ok
       '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
       Date.now()
     retRequestJSON<PeriodApiResp>(url, (o) => {
-      if (o) responded = true
+      if (o && Array.isArray(o.Datas)) responded = true
       let pct: Record<string, number | null> | null = null
       try {
         const rows = o && o.Datas
@@ -249,20 +249,19 @@ export function ensureReturns(codes: string[]): void {
   const now = Date.now()
   for (const c of codes) {
     if (!c || market.retLoad[c]) continue
-    if (market.retPct[c] && Object.keys(market.retPct[c]).length) {
-      const failedAt = market.retFailAt[c]
-      if (failedAt && now - failedAt >= 5 * 60 * 1000) {
-        delete market.retPct[c]
-        delete market.retFailAt[c]
-      } else continue
-    }
+    // 已有有效数据：直接用
+    if (market.retPct[c] && Object.keys(market.retPct[c]).length) continue
+    // 失败或空数据：冷却时间内不重试，避免把接口打爆
+    const failedAt = market.retFailAt[c] || 0
+    if (failedAt && now - failedAt < 5 * 60 * 1000) continue
+    delete market.retFailAt[c]
     market.retLoad[c] = 1
     retQ.push(c)
   }
   retPump()
 }
 
-const RET_MAX = 4
+const RET_MAX = 2
 const retQ: string[] = []
 let retRun = 0
 
@@ -270,7 +269,7 @@ function retPump(): void {
   while (retRun < RET_MAX && retQ.length) {
     const c = retQ.shift() as string
     retRun++
-    retFetchPeriod(c, (pct, failed) => {
+    retFetchPeriod(c, (pct) => {
       retRun--
       if (F.retHasValue(pct)) {
         market.retPct[c] = pct
@@ -278,8 +277,7 @@ function retPump(): void {
         retSaveCache()
       } else {
         market.retPct[c] = {}
-        if (failed) market.retFailAt[c] = Date.now()
-        else delete market.retFailAt[c]
+        market.retFailAt[c] = Date.now()
       }
       delete market.retLoad[c]
       retPump()

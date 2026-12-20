@@ -7,6 +7,12 @@ import { market } from './state'
 
 const W = window as unknown as Record<string, unknown>
 
+/** 接口失败后的重试冷却时间（5 分钟） */
+const RETRY_COOLDOWN = 5 * 60 * 1000
+
+/** 管托费接口冷却截止时间戳 */
+let feeCooldownUntil = 0
+
 /** 跨域取东财纯 JSON（不用 script/JSONP，避免响应类型不匹配被浏览器 ORB 拦截） */
 function fetchJson(url: string, cb: (got: unknown) => void): void {
   getJson(url, cb)
@@ -317,7 +323,8 @@ function needNav(): string[] {
     if (!q) continue
     if (q.iopv > 0) continue
     if (market.navs[c] && market.navs[c].n > 0) continue
-    if (market.navTried[c]) continue
+    const triedAt = market.navTried[c] || 0
+    if (triedAt && Date.now() - triedAt < RETRY_COOLDOWN) continue
     out.push(c)
   }
   return out
@@ -352,7 +359,7 @@ export function loadNavs(): void {
           bm: d.BENCH || ''
         }
         navGot++
-      } else market.navTried[c] = 1
+      } else market.navTried[c] = Date.now()
       pump()
     })
   }
@@ -387,6 +394,7 @@ export function saveFeeCache(): void {
 /** 拉取缺失/过期基金的管托费（管理费+托管费） */
 export function loadFees(): void {
   if (market.feeBusy) return
+  if (Date.now() < feeCooldownUntil) return
   const stale = market.feeDate !== F.todayStr()
   const need: string[] = []
   for (const c of market.watch) {
@@ -403,9 +411,11 @@ export function loadFees(): void {
       market.feeBusy = false
       if (live > 0) {
         market.feeDate = F.todayStr()
+        feeCooldownUntil = 0
         saveFeeCache()
+      } else {
+        feeCooldownUntil = Date.now() + RETRY_COOLDOWN
       }
-      void live
       return
     }
     const c = need[i++]
@@ -423,7 +433,6 @@ export function loadFees(): void {
       pump()
     })
   }
-  pump()
   pump()
   pump()
 }
