@@ -106,25 +106,46 @@ function buildVal(kind: 'ndx' | 'sp'): void {
   const cs = S.raw || []
   if (!cs.length) return
   const base: ValSeriesPoint[] = []
-  for (const [d, v] of cfg.base) base.push({ t: Date.parse(d + 'T00:00:00Z'), d, v: +v })
+  const seen = new Set<string>()
+  for (const [d, v] of cfg.base) {
+    const t = Date.parse(d + 'T00:00:00Z')
+    if (Number.isFinite(t) && Number.isFinite(+v) && !seen.has(d)) {
+      base.push({ t, d, v: +v })
+      seen.add(d)
+    }
+  }
+  base.sort((a, b) => a.t - b.t)
   const tail = S.tail || []
   if (tail.length) {
     if (!base.length) {
-      for (const t of tail) base.push({ t: Date.parse(t.date + 'T00:00:00Z'), d: t.date, v: +t.value })
+      for (const t of tail) {
+        const tt = Date.parse(t.date + 'T00:00:00Z')
+        const val = +t.value
+        if (!Number.isFinite(tt) || !Number.isFinite(val) || seen.has(t.date)) continue
+        base.push({ t: tt, d: t.date, v: val })
+        seen.add(t.date)
+      }
+      base.sort((a, b) => a.t - b.t)
     } else {
       const lastB = base[base.length - 1]
       let kk = 1
       for (let ti = tail.length - 1; ti >= 0; ti--) {
-        if (Date.parse(tail[ti].date + 'T00:00:00Z') <= lastB.t) {
-          kk = lastB.v / +tail[ti].value
+        const tt = Date.parse(tail[ti].date + 'T00:00:00Z')
+        const val = +tail[ti].value
+        if (tt <= lastB.t && Number.isFinite(tt) && val > 0) {
+          kk = lastB.v / val
           break
         }
       }
       if (!Number.isFinite(kk) || kk <= 0) kk = 1
       for (const tj of tail) {
         const tt = Date.parse(tj.date + 'T00:00:00Z')
-        if (tt > lastB.t) base.push({ t: tt, d: tj.date, v: +tj.value * kk })
+        const val = +tj.value
+        if (!Number.isFinite(tt) || !Number.isFinite(val) || tt <= lastB.t || seen.has(tj.date)) continue
+        base.push({ t: tt, d: tj.date, v: val * kk })
+        seen.add(tj.date)
       }
+      base.sort((a, b) => a.t - b.t)
     }
   }
   S.series = base
@@ -169,7 +190,14 @@ function buildVal(kind: 'ndx' | 'sp'): void {
   if (base.length) {
     const lp = base[base.length - 1]
     const lo = lp.t - 3653 * 864e5
-    const arr = base.filter((b) => b.t >= lo).map((b) => b.v)
+    // 按周取样：内置数据为周频、接口为日频，混在一起会让近期数据权重过大
+    const buckets = new Map<number, number>()
+    for (const b of base) {
+      if (b.t < lo) continue
+      buckets.set(Math.floor((b.t - lo) / (7 * 864e5)), b.v)
+    }
+    buckets.set(Math.floor((lp.t - lo) / (7 * 864e5)), lp.v)
+    const arr = [...buckets.values()]
     let cnt = 0
     for (const v of arr) if (v <= lp.v) cnt++
     S.peNow = lp.v
