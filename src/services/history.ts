@@ -1,4 +1,5 @@
 import { IX_HOLD_CODE, IXC } from '@/data'
+import { loadFundScript } from '@/lib/fundScript'
 import { addJsonp, addScript, getJson, loadScript } from '@/lib/jsonp'
 import * as F from '@/lib/format'
 import type { HistPoint, HoldData, HoldStock, NewsItem, StockMarket } from '@/types/market'
@@ -27,14 +28,12 @@ export function loadSeries(code: string, cb: (pts: HistPoint[] | null) => void):
     delete market.seriesLoading[code]
     for (const f of cbs) f(pts)
   }
-  loadScript('https://fund.eastmoney.com/pingzhongdata/' + code + '.js', (ok) => {
-    if (!ok) {
+  loadFundScript(code, (data) => {
+    const arr = data?.trend || []
+    if (!arr.length) {
       done(null)
       return
     }
-    const trend = W.Data_netWorthTrend as { x: number; y: number }[] | undefined
-    const arr = (ok && trend) || []
-    if (!arr.length) return done(null)
     const navMap: Record<string, number> = {}
     for (const r of arr) if (r && r.x) navMap[F.bjDate(r.x)] = r.y
     const navDates = Object.keys(navMap).sort()

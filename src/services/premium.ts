@@ -1,4 +1,5 @@
 import { CATS, Q_FUND_EFFECTIVE, RET_PERIODS, RET_TITLE, RET_CACHE_KEY } from '@/data'
+import { loadFundScript } from '@/lib/fundScript'
 import { getJson, loadScript } from '@/lib/jsonp'
 import { createQueue } from '@/lib/queue'
 import * as F from '@/lib/format'
@@ -99,73 +100,28 @@ export function returnVal(c: string, k: string): number | null {
   return null
 }
 
-interface NavApiRow {
-  FSRQ: string
-  DWJZ: string
-  LJJZ: string
-}
-
 interface PeriodApiResp {
   Datas?: { title: string; syl: string }[]
   Expansion?: { ESTABDATE?: string }
 }
 
+/** 用 pingzhongdata 脚本里的累计净值走势（script 加载，不被东财 UA 拦截） */
 function retFetchNavHistory(c: string, cb: (rows: NavRow[] | null, ok: boolean) => void): void {
-  const PAGE_SIZE = 500
-  const MAX_PAGES = 12
-  const ALL_HISTORY_START = new Date(2000, 0, 1)
-  let raw: NavApiRow[] = []
-  let page = 1
-  let tries = 0
-  let responded = false
-  const emit = (ok: boolean): void => {
-    const rows: NavRow[] = []
-    try {
-      for (let i = raw.length - 1; i >= 0; i--) {
-        const d = F.retParseDate(raw[i].FSRQ)
-        const v = parseFloat(raw[i].LJJZ)
-        if (d && v > 0) rows.push({ d, v })
-      }
-    } catch {
-      /* ignore */
+  loadFundScript(c, (data) => {
+    if (!data) {
+      cb(null, false)
+      return
     }
-    cb(rows.length ? rows : null, !!ok)
-  }
-  const fire = (): void => {
-    tries++
-    const url =
-      'https://fundmobapi.eastmoney.com/FundMNewApi/FundMNHisNetList?FCODE=' +
-      c +
-      '&pageIndex=' +
-      page +
-      '&pageSize=' +
-      PAGE_SIZE +
-      '&deviceid=1&plat=Android&product=EFund&version=6.2.8&_=' +
-      Date.now()
-    getJson<{ Datas?: NavApiRow[] }>(url, (o) => {
-      if (o && Array.isArray(o.Datas)) responded = true
-      const arr = o && o.Datas
-      if (arr && arr.length) {
-        raw = raw.concat(arr)
-        const oldestDate = F.retParseDate(arr[arr.length - 1].FSRQ)
-        const needMore = page < MAX_PAGES && arr.length === PAGE_SIZE && oldestDate && oldestDate > ALL_HISTORY_START
-        if (needMore) {
-          page++
-          tries = 0
-          setTimeout(fire, 200)
-          return
-        }
-        emit(true)
-        return
-      }
-      if (tries < 2) {
-        setTimeout(fire, 350)
-        return
-      }
-      emit(responded)
-    })
-  }
-  fire()
+    const src: [number, number][] = data.acTrend.length
+      ? data.acTrend
+      : data.trend.map((p) => [p.x, p.y] as [number, number])
+    const rows: NavRow[] = []
+    for (const [ms, v] of src) {
+      const d = F.retParseDate(F.bjDate(Number(ms)))
+      if (d && v > 0) rows.push({ d, v })
+    }
+    cb(rows.length ? rows : null, rows.length > 0)
+  })
 }
 
 function retFetchOfficial(c: string, cb: (pct: Record<string, number | null>, ok: boolean) => void): void {
