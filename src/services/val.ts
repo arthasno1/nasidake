@@ -185,23 +185,27 @@ function buildVal(kind: 'ndx' | 'sp'): void {
     }
     pt.pe = pe
   }
+  // 如果 PE 数据比点位序列更新，把最新的 PE 补成图表最后一个点（价格沿用最新收盘）
+  if (base.length) {
+    const lp = base[base.length - 1]
+    const lastDown = down[down.length - 1]
+    if (lastDown && lp.t > lastDown.t) {
+      down.push({ t: lp.t, d: lp.d, px: lastDown.px, pe: lp.v })
+    }
+  }
   S.pts = down as ValPoint[]
 
   if (base.length) {
-    const lp = base[base.length - 1]
-    const lo = lp.t - 3653 * 864e5
-    // 按周取样：内置数据为周频、接口为日频，混在一起会让近期数据权重过大
-    const buckets = new Map<number, number>()
-    for (const b of base) {
-      if (b.t < lo) continue
-      buckets.set(Math.floor((b.t - lo) / (7 * 864e5)), b.v)
+    // 顶部数值与图表最后一个点保持同一天、同一个 PE
+    const lastPoint = down[down.length - 1]
+    if (lastPoint && lastPoint.pe != null) {
+      S.peNow = lastPoint.pe
+      S.temp = weightedPercentile(base, lastPoint.pe, lastPoint.t - 3653 * 864e5, lastPoint.t)
+    } else {
+      const lp = base[base.length - 1]
+      S.peNow = lp.v
+      S.temp = weightedPercentile(base, lp.v, lp.t - 3653 * 864e5, lp.t)
     }
-    buckets.set(Math.floor((lp.t - lo) / (7 * 864e5)), lp.v)
-    const arr = [...buckets.values()]
-    let cnt = 0
-    for (const v of arr) if (v <= lp.v) cnt++
-    S.peNow = lp.v
-    S.temp = arr.length ? (cnt / arr.length) * 100 : null
   }
   const lastP = ptsAll[ptsAll.length - 1]
   if (!S.px) {
@@ -211,15 +215,24 @@ function buildVal(kind: 'ndx' | 'sp'): void {
   if (!S.pxTime) S.pxTime = lastP.d
 }
 
-/** 某点位在近 1 年 PE 里的百分位 */
-export function valTempAt(p: ValPoint, pts: ValPoint[]): number | null {
-  if (p.pe == null) return null
-  const lo = p.t - 3653 * 864e5
-  const arr = pts.filter((q) => q.pe != null && q.t >= lo && q.t <= p.t).map((q) => q.pe as number)
-  if (!arr.length) return null
-  let c = 0
-  for (const v of arr) if (v <= p.pe) c++
-  return (c / arr.length) * 100
+/**
+ * 时间加权百分位：每个 PE 值按它持续的天数加权
+ * 不受数据采样频率（周频 / 日频）影响
+ */
+export function weightedPercentile(series: { t: number; v: number }[], target: number, startT: number, endT: number): number | null {
+  let total = 0
+  let below = 0
+  for (let i = 0; i < series.length; i++) {
+    const cur = series[i]
+    const nextT = i + 1 < series.length ? series[i + 1].t : endT
+    const segStart = Math.max(cur.t, startT)
+    const segEnd = Math.min(nextT, endT)
+    if (segEnd <= segStart) continue
+    const w = segEnd - segStart
+    total += w
+    if (cur.v <= target) below += w
+  }
+  return total > 0 ? (below / total) * 100 : null
 }
 
 /** 恐慌指数的区间条：把值映射到分段色带 */

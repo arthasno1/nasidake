@@ -133,7 +133,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 import { VOL_CFG } from '@/data'
-import { fillVolStats, volSegmentIndex, volView } from '@/services/val'
+import { fillVolStats, volSegmentIndex, volView, weightedPercentile } from '@/services/val'
 import { market, ui } from '@/services/state'
 import { chartColor, theme } from '@/services/theme'
 import { showVal } from '@/services/ui'
@@ -322,14 +322,11 @@ interface HoverInfo {
   tempCls: string
 }
 
-function tempOf(p: ValPoint, pts: ValPoint[]): number | null {
+function tempOf(kind: 'ndx' | 'sp', p: ValPoint): number | null {
   if (p.pe == null) return null
-  const lo = p.t - 3653 * 864e5
-  const arr = pts.filter((q) => q.pe != null && q.t >= lo && q.t <= p.t).map((q) => q.pe as number)
-  if (!arr.length) return null
-  let c = 0
-  for (const v of arr) if (v <= p.pe) c++
-  return (c / arr.length) * 100
+  const series = market.val[kind].series || []
+  if (!series.length) return null
+  return weightedPercentile(series, p.pe, p.t - 3653 * 864e5, p.t)
 }
 
 function hoverInfo(kind: 'ndx' | 'sp'): HoverInfo | null {
@@ -338,7 +335,7 @@ function hoverInfo(kind: 'ndx' | 'sp'): HoverInfo | null {
   const m = models.value[kind]
   const p = m.pts[idx]
   if (!p) return null
-  const tm = tempOf(p, m.pts)
+  const tm = tempOf(kind, p)
   const tmc = tm == null ? '' : tm <= 30 ? 'vd' : tm >= 70 ? 'vu' : ''
   return {
     d: p.d,
