@@ -153,12 +153,25 @@ const valKinds: ValKindDef[] = [
   { kind: 'sp', title: '标普500估值', priceName: '标普500', tempName: '标普温度', prefix: 's_', boxId: 'vboxSp' },
 ]
 
-const CH_W = 360
+/** 图表坐标宽度：桌面端按屏幕宽度放大，避免图表被拉扁 */
+const CH_W = ref(360)
 const CH_H = 236
 const CH_PL = 36
 const CH_PR = 34
 const CH_PT = 12
 const CH_PB = 22
+
+/** 根据窗口宽度调整图表坐标宽度，让桌面端保持约 360px 的渲染高度 */
+function syncChartW(): void {
+  if (window.innerWidth >= 1024) {
+    const w = Math.max(320, window.innerWidth - 88)
+    const target = Math.round((w * CH_H) / 360)
+    CH_W.value = Math.max(360, Math.min(1400, target))
+  } else {
+    CH_W.value = 360
+  }
+}
+syncChartW()
 
 interface ChartModel {
   has: boolean
@@ -182,7 +195,7 @@ function emptyModel(): ChartModel {
 function buildModel(kind: 'ndx' | 'sp'): ChartModel {
   const pts = market.val[kind].pts
   if (!pts.length) return emptyModel()
-  const W = CH_W
+  const W = CH_W.value
   const H = CH_H
   const pl = CH_PL
   const pr = CH_PR
@@ -348,7 +361,7 @@ function chartCross(kind: 'ndx' | 'sp'): CrossPos | null {
   const m = models.value[kind]
   const p = m.pts[idx]
   if (!p) return null
-  const gx = CH_PL + ((p.t - m.t0) / (m.t1 - m.t0 || 1)) * (CH_W - CH_PL - CH_PR)
+  const gx = CH_PL + ((p.t - m.t0) / (m.t1 - m.t0 || 1)) * (CH_W.value - CH_PL - CH_PR)
   const gy = CH_PT + ((m.pmax - p.px) / (m.pmax - m.pmin || 1)) * (CH_H - CH_PT - CH_PB)
   const gyq = p.pe != null ? CH_PT + ((m.qmax - p.pe) / (m.qmax - m.qmin || 1)) * (CH_H - CH_PT - CH_PB) : null
   return { gx, gy, gyq }
@@ -360,8 +373,8 @@ function setHoverFromEvent(kind: 'ndx' | 'sp', ev: PointerEvent): void {
   const m = models.value[kind]
   if (!m.has || !m.pts.length) return
   const r = svg.getBoundingClientRect()
-  const x = ((ev.clientX - r.left) / r.width) * CH_W
-  const t = m.t0 + ((x - CH_PL) / (CH_W - CH_PL - CH_PR)) * (m.t1 - m.t0)
+  const x = ((ev.clientX - r.left) / r.width) * CH_W.value
+  const t = m.t0 + ((x - CH_PL) / (CH_W.value - CH_PL - CH_PR)) * (m.t1 - m.t0)
   let best = 0
   let bd = 1e18
   for (let i = 0; i < m.pts.length; i++) {
@@ -663,6 +676,7 @@ function onSparkMouse(e: MouseEvent): void {
 }
 
 function onResize(): void {
+  syncChartW()
   paintVixExtras()
 }
 
