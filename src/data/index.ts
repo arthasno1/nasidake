@@ -124,7 +124,6 @@ export const LS_NAV = 'fundnav_v4'
 export const LS_FEE = 'fundfee_v1'
 export const LS_STAT = 'fundq_stat_v3'
 export const LS_Q = 'fundq_cache_v1'
-export const LS_HOLD = 'fundhold_v1'
 export const RET_CACHE_KEY = 'fund_ret_nav_calc_v5'
 export const ALKEY = 'nz_alert_v1'
 export const ALMAX = 5

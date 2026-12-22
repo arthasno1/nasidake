@@ -37,14 +37,37 @@ export function retLoadCache(): void {
   }
 }
 
-/** 写区间收益缓存 */
-export function retSaveCache(): void {
+/** 区间收益缓存写入防抖定时器 */
+let retSaveTimer: ReturnType<typeof setTimeout> | null = null
+
+/** 立即写入区间收益缓存 */
+function retWriteCacheNow(): void {
+  if (retSaveTimer) {
+    clearTimeout(retSaveTimer)
+    retSaveTimer = null
+  }
   try {
     localStorage.setItem(RET_CACHE_KEY, JSON.stringify({ d: F.todayStr(), data: market.retPct }))
   } catch {
     /* ignore */
   }
 }
+
+/** 写区间收益缓存（500ms 防抖；页面隐藏/关闭时立刻补写） */
+export function retSaveCache(): void {
+  if (retSaveTimer) clearTimeout(retSaveTimer)
+  retSaveTimer = setTimeout(retWriteCacheNow, 500)
+}
+
+/** 有未落盘的缓存时立刻写入 */
+function retFlushCache(): void {
+  if (retSaveTimer) retWriteCacheNow()
+}
+
+window.addEventListener('pagehide', retFlushCache)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') retFlushCache()
+})
 
 /** 由最新净值反推目标日基准净值并计算区间涨跌 */
 export function retCalcNavReturn(rows: NavRow[], p: RetPeriod): number | null {
@@ -652,11 +675,6 @@ export function loadFundHoldings(c: string): void {
       const data: HoldData = { stocks, stock: parseFloat(String(alloc.GP || '')) || 0, period: pos.Expansion || pos.Datas?.Expansion || '' }
       market.holds[c] = data
       market.holdTs[c] = Date.now()
-      try {
-        localStorage.setItem('fundhold_v1', JSON.stringify(market.holds))
-      } catch {
-        /* ignore */
-      }
       ensureStockQuotes(stocks.map((s) => s.fc))
       ensureEstData()
     } else {

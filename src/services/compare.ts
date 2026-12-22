@@ -14,14 +14,29 @@ interface PeriodIncResp {
   Expansion?: { ESTABDATE?: string }
 }
 
+/** 清理非当日的收益对比缓存 */
+function cmpCleanOldCache(keepKey: string): void {
+  try {
+    const kill: string[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i)
+      if (k && k.indexOf(CMP_CACHE_PREFIX) === 0 && k !== keepKey) kill.push(k)
+    }
+    for (const k of kill) localStorage.removeItem(k)
+  } catch {
+    /* ignore */
+  }
+}
+
 /** 读当日收益对比缓存 */
 function cmpLoadCache(): void {
   const d = F.todayStr()
   if (market.cmp.cacheDate === d) return
   market.cmp.cacheDate = d
   market.cmp.cache = {}
+  const key = CMP_CACHE_PREFIX + d
   try {
-    const raw = localStorage.getItem(CMP_CACHE_PREFIX + d)
+    const raw = localStorage.getItem(key)
     if (raw) {
       const o = JSON.parse(raw) as Record<string, Record<string, number | null>>
       if (o && typeof o === 'object') market.cmp.cache = o
@@ -29,15 +44,40 @@ function cmpLoadCache(): void {
   } catch {
     /* ignore */
   }
+  cmpCleanOldCache(key)
 }
 
-function cmpSaveCache(): void {
+/** 对比缓存写入防抖定时器 */
+let cmpSaveTimer: ReturnType<typeof setTimeout> | null = null
+
+/** 立即写入对比缓存 */
+function cmpWriteCacheNow(): void {
+  if (cmpSaveTimer) {
+    clearTimeout(cmpSaveTimer)
+    cmpSaveTimer = null
+  }
   try {
     localStorage.setItem(CMP_CACHE_PREFIX + market.cmp.cacheDate, JSON.stringify(market.cmp.cache))
   } catch {
     /* ignore */
   }
 }
+
+/** 写对比缓存（500ms 防抖；页面隐藏/关闭时立刻补写） */
+function cmpSaveCache(): void {
+  if (cmpSaveTimer) clearTimeout(cmpSaveTimer)
+  cmpSaveTimer = setTimeout(cmpWriteCacheNow, 500)
+}
+
+/** 有未落盘的缓存时立刻写入 */
+function cmpFlushCache(): void {
+  if (cmpSaveTimer) cmpWriteCacheNow()
+}
+
+window.addEventListener('pagehide', cmpFlushCache)
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') cmpFlushCache()
+})
 
 function cmpVals(code: string): Record<string, number | null> | null {
   const v = market.cmp.cache[code]
